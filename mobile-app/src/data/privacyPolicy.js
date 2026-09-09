@@ -1,6 +1,6 @@
 const privacyPolicy = `Privacy Policy
 
-Effective date: 2026-04-06
+Effective date: 2026-07-23
 
 Short summary
 This policy explains what information the Niazi Khpalwak mobile app and website collect, how we use and protect that information, and the choices available to you.
@@ -50,8 +50,8 @@ You may contact us to:
 
 To exercise these rights, contact easyvate33@gmail.com.
 
-7. Children
-The app is not intended for children under 13. We do not knowingly collect personal information from children under 13. If you believe we have collected such information, contact us and we will take steps to delete it.
+7. Children and social safety
+The app is intended for adult vehicle buyers, sellers, and authorized dealership staff, not for children. Public contact actions may open the device phone app, email app, WhatsApp, sharing tools, or official social-network pages. Children should not use these actions without a parent or guardian and should never share their name, address, phone number, photos, location, or other personal information with unknown people. We do not knowingly collect personal information from children. If you believe we have collected such information, contact us and we will take steps to delete it.
 
 8. Changes to this policy
 We may update this policy from time to time. The effective date above shows when this policy was last updated. Material changes will be communicated where appropriate.
@@ -61,6 +61,6 @@ Developer: Niaz Mohammad Doostyar
 Email: easyvate33@gmail.com
 Website: https://niazikhpalwak.com
 
-Last updated: 2026-04-06`;
+Last updated: 2026-07-23`;
 
 export default privacyPolicy;

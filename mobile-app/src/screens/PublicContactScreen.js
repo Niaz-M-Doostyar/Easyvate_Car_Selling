@@ -2,11 +2,10 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { View, StyleSheet, ScrollView, Pressable, StatusBar, RefreshControl } from 'react-native';
 import { openLink } from '../utils/linking';
 import { Text, ActivityIndicator } from '../components/LocalizedPaper';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { FontAwesome6, MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import publicApiClient from '../api/publicClient';
-import { extractContacts, socialUrl } from '../data/publicContent';
-import { phoneUrl, whatsappUrl } from '../data/publicContent';
+import { extractContacts, phoneUrl, socialUrl, whatsappUrl } from '../data/publicContent';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLanguage } from '../contexts/LanguageContext';
 
@@ -100,6 +99,16 @@ export default function PublicContactScreen({ navigation }) {
         contentContainerStyle={styles.scroll}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); fetchData(); }} colors={[PRIMARY]} />}
       >
+        <View style={styles.safetyNotice} accessibilityRole="summary">
+          <MaterialCommunityIcons name="shield-check" size={28} color={PRIMARY} />
+          <View style={styles.safetyNoticeText}>
+            <Text style={[styles.safetyTitle, { fontFamily, ...textStyle }]}>{t('online_safety')}</Text>
+            <Text style={[styles.safetyBody, { fontFamily, ...textStyle }]}>
+              {t('online_safety_reminder')}
+            </Text>
+          </View>
+        </View>
+
         {contacts.map((ct, idx) => (
           <View key={ct.id ?? idx} style={styles.card}>
             {ct.branchName && <Text style={[styles.branchName, { fontFamily, ...textStyle }]}>{ct.branchName}</Text>}
@@ -148,50 +157,25 @@ export default function PublicContactScreen({ navigation }) {
                 <View style={[styles.divider, { marginTop: 6 }]} />
                 <Text style={[styles.socialHeading, { fontFamily, ...textStyle }]}>{t('Find Us On')}</Text>
                 <View style={[styles.socialRow, isRTL && { flexDirection: 'row-reverse' }]}>
-                  {ct.facebook && (
-                    <Pressable onPress={() => openLink(socialUrl(ct.facebook))} style={styles.socialBtn}>
-                      <View style={[styles.socialIcon, { backgroundColor: '#1877f215' }]}>
-                        <MaterialCommunityIcons name="facebook" size={24} color="#1877f2" />
+                  {[
+                    ct.facebook && { icon: 'facebook', color: '#1877f2', url: socialUrl(ct.facebook), label: 'Facebook' },
+                    (ct.tiktok || ct.tikTok || ct.x) && { icon: 'tiktok', brand: true, color: '#111', url: socialUrl(ct.tiktok || ct.tikTok || ct.x), label: 'TikTok' },
+                    ct.instagram && { icon: 'instagram', color: '#c13584', url: socialUrl(ct.instagram), label: 'Instagram' },
+                    ct.youtube && { icon: 'youtube', color: '#ff0000', url: socialUrl(ct.youtube), label: 'YouTube' },
+                  ].filter(Boolean).map(action => (
+                    <Pressable key={action.label} onPress={() => openLink(action.url)} style={styles.socialBtn}>
+                      <View style={[styles.socialIcon, { backgroundColor: `${action.color}15` }]}>
+                        {action.brand
+                          ? <FontAwesome6 name={action.icon} size={22} color={action.color} />
+                          : <MaterialCommunityIcons name={action.icon} size={24} color={action.color} />}
                       </View>
-                      <Text style={[styles.socialLabel, { fontFamily }]}>Facebook</Text>
+                      <Text style={[styles.socialLabel, { fontFamily }]}>{action.label}</Text>
                     </Pressable>
-                  )}
-                  {ct.x && (
-                    <Pressable onPress={() => openLink(socialUrl(ct.x))} style={styles.socialBtn}>
-                      <View style={[styles.socialIcon, { backgroundColor: '#11111115' }]}> 
-                        <MaterialCommunityIcons name="alpha-x-box" size={24} color="#111" />
-                      </View>
-                      <Text style={[styles.socialLabel, { fontFamily }]}>X</Text>
-                    </Pressable>
-                  )}
-                  {(ct.tiktok || ct.tikTok) && (
-                    <Pressable onPress={() => openLink(socialUrl(ct.tiktok || ct.tikTok))} style={styles.socialBtn}>
-                      <View style={[styles.socialIcon, { backgroundColor: '#11111115' }]}>
-                        <MaterialCommunityIcons name="music-note" size={24} color="#111" />
-                      </View>
-                      <Text style={[styles.socialLabel, { fontFamily }]}>TikTok</Text>
-                    </Pressable>
-                  )}
-                  {ct.instagram && (
-                    <Pressable onPress={() => openLink(socialUrl(ct.instagram))} style={styles.socialBtn}>
-                      <View style={[styles.socialIcon, { backgroundColor: '#c1358415' }]}>
-                        <MaterialCommunityIcons name="instagram" size={24} color="#c13584" />
-                      </View>
-                      <Text style={[styles.socialLabel, { fontFamily }]}>Instagram</Text>
-                    </Pressable>
-                  )}
-                  {ct.youtube && (
-                    <Pressable onPress={() => openLink(socialUrl(ct.youtube))} style={styles.socialBtn}>
-                      <View style={[styles.socialIcon, { backgroundColor: '#ff000015' }]}>
-                        <MaterialCommunityIcons name="youtube" size={24} color="#ff0000" />
-                      </View>
-                      <Text style={[styles.socialLabel, { fontFamily }]}>YouTube</Text>
-                    </Pressable>
-                  )}
-
+                  ))}
                 </View>
               </>
             )}
+
           </View>
         ))}
 
@@ -223,6 +207,13 @@ const styles = StyleSheet.create({
     elevation: 2, shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.07, shadowRadius: 6,
   },
+  safetyNotice: {
+    flexDirection: 'row', alignItems: 'flex-start', gap: 12, backgroundColor: '#eaf4f8',
+    borderColor: '#b9d9e5', borderWidth: 1, borderRadius: 14, padding: 14,
+  },
+  safetyNoticeText: { flex: 1 },
+  safetyTitle: { color: PRIMARY, fontSize: 16, fontWeight: '800', marginBottom: 5 },
+  safetyBody: { color: '#314b5a', fontSize: 12, lineHeight: 19 },
   branchName: { fontSize: 16, fontWeight: '800', color: PRIMARY, marginBottom: 12 },
   divider: { height: 1, backgroundColor: '#f0f0f0', marginVertical: 2 },
   actionRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10 },

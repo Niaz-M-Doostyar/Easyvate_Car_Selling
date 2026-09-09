@@ -50,14 +50,29 @@ export default function AttendanceDashboard() {
   }, [month, year]);
 
   const fetchWorkHours = async () => {
-    const res = await apiClient.get('/time-settings/work-hours');
-    setWorkHours(res.data);
+    try {
+      const res = await apiClient.get('/time-settings/work-hours', {
+        params: { _: Date.now() },
+        headers: { 'Cache-Control': 'no-cache' },
+      });
+      setWorkHours({ start: res.data.start, end: res.data.end });
+    } catch (err) {
+      console.error(err);
+      alert('Failed to load work hours');
+    }
   };
 
   const updateWorkHours = async () => {
-    await apiClient.put('/time-settings/work-hours', workHours);
-    alert('Work hours updated');
-    fetchToday();
+    try {
+      const res = await apiClient.put('/time-settings/work-hours', workHours);
+      setWorkHours({ start: res.data.start, end: res.data.end });
+      setOpenSettings(false);
+      await Promise.all([fetchWorkHours(), fetchToday()]);
+      alert('Work hours updated');
+    } catch (err) {
+      console.error(err);
+      alert(err.response?.data?.error || 'Failed to update work hours');
+    }
   };
 
   const submitLeave = async () => {

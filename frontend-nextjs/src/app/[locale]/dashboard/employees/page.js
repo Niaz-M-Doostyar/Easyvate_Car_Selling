@@ -39,7 +39,6 @@ export default function EmployeesPage() {
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(true);
   const [formData, setFormData] = useState({
-    id: '',
     fullName: '',
     phoneNumber: '',
     email: '',
@@ -119,7 +118,10 @@ export default function EmployeesPage() {
       resetForm();
       fetchEmployees();
     } catch (error) {
-      enqueueSnackbar(error.response?.data?.message || t('saveError'), { variant: 'error' });
+      enqueueSnackbar(
+        error.response?.data?.message || error.response?.data?.error || t('saveError'),
+        { variant: 'error' }
+      );
     }
   };
 
@@ -137,7 +139,6 @@ export default function EmployeesPage() {
 
   const handleEdit = (employee) => {
     setFormData({
-      id: employee.id,
       fullName: employee.fullName,
       phoneNumber: employee.phoneNumber,
       email: employee.email || '',
@@ -155,7 +156,6 @@ export default function EmployeesPage() {
 
   const resetForm = () => {
     setFormData({
-      id: '',
       fullName: '',
       phoneNumber: '',
       email: '',

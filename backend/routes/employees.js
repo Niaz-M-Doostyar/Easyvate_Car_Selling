@@ -4,6 +4,27 @@ const Employee = require('../models/Employee');
 const LedgerTransaction = require('../models/LedgerTransaction');
 const { toAFN } = require('../src/services/exchangeRate');
 
+const EMPLOYEE_WRITABLE_FIELDS = [
+  'fullName',
+  'phoneNumber',
+  'email',
+  'tazkiraNumber',
+  'address',
+  'role',
+  'monthlySalary',
+  'joiningDate',
+  'status',
+  'biometricId'
+];
+
+const pickEmployeeFields = (body = {}) =>
+  EMPLOYEE_WRITABLE_FIELDS.reduce((fields, field) => {
+    if (Object.prototype.hasOwnProperty.call(body, field)) {
+      fields[field] = body[field];
+    }
+    return fields;
+  }, {});
+
 // Get all employees
 router.get('/', async (req, res) => {
   try {
@@ -43,18 +64,24 @@ router.get('/:id', async (req, res) => {
 // Create employee
 router.post('/', async (req, res) => {
   try {
+    // Never accept database-managed or server-managed fields from the client.
+    // The employee form previously sent id: '', which causes MySQL to reject
+    // the insert instead of using the auto-increment value.
+    const employeeData = pickEmployeeFields(req.body);
+
     // Generate employee ID
     const count = await Employee.count();
     const employeeId = `EMP${String(count + 1).padStart(4, '0')}`;
     
     const employee = await Employee.create({
       employeeId,
-      ...req.body
+      ...employeeData
     });
     
     res.status(201).json(employee);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    const status = error.name === 'SequelizeValidationError' ? 400 : 500;
+    res.status(status).json({ message: error.message });
   }
 });
 
@@ -67,10 +94,12 @@ router.put('/:id', async (req, res) => {
       return res.status(404).json({ error: 'Employee not found' });
     }
     
-    await employee.update(req.body);
+    const employeeData = pickEmployeeFields(req.body);
+    await employee.update(employeeData);
     res.json(employee);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    const status = error.name === 'SequelizeValidationError' ? 400 : 500;
+    res.status(status).json({ message: error.message });
   }
 });
 

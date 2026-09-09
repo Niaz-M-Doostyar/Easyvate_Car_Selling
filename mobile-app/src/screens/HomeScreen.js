@@ -5,7 +5,7 @@ import {
   TouchableOpacity, Platform, Modal, ActivityIndicator,
 } from 'react-native';
 import { Text } from '../components/LocalizedPaper';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { FontAwesome6, MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import publicApiClient from '../api/publicClient';
@@ -570,10 +570,7 @@ export default function HomeScreen({ navigation }) {
           <View style={styles.contactBtns}>
             {contact?.phone ? (
               <>
-                <TouchableOpacity
-                  style={styles.contactBtn}
-                  onPress={() => openLink(phoneUrl(contact.phone))}
-                >
+                <TouchableOpacity style={styles.contactBtn} onPress={() => openLink(phoneUrl(contact.phone))}>
                   <MaterialCommunityIcons name="phone" size={18} color="#fff" />
                   <Text style={[styles.contactBtnText, { fontFamily }]}>{t('Call Now')}</Text>
                 </TouchableOpacity>
@@ -599,14 +596,15 @@ export default function HomeScreen({ navigation }) {
             <View style={styles.socialIconsRow}>
               {[
                 contact.facebook && { icon: 'facebook', color: '#1877f2', url: socialUrl(contact.facebook), label: 'Facebook' },
-                contact.x && { icon: 'alpha-x-box', color: '#111', url: socialUrl(contact.x), label: 'X' },
-                (contact.tiktok || contact.tikTok) && { icon: 'music-note', color: '#111', url: socialUrl(contact.tiktok || contact.tikTok), label: 'TikTok' },
+                (contact.tiktok || contact.tikTok || contact.x) && { icon: 'tiktok', brand: true, color: '#111', url: socialUrl(contact.tiktok || contact.tikTok || contact.x), label: 'TikTok' },
                 contact.instagram && { icon: 'instagram', color: '#c13584', url: socialUrl(contact.instagram), label: 'Instagram' },
                 contact.youtube && { icon: 'youtube', color: '#ff0000', url: socialUrl(contact.youtube), label: 'YouTube' },
               ].filter(Boolean).map((s, i) => (
                 <TouchableOpacity key={i} style={styles.socialIconBtn} onPress={() => openLink(s.url)}>
                   <View style={[styles.socialIconCircle, { backgroundColor: s.color }]}>
-                    <MaterialCommunityIcons name={s.icon} size={22} color="#fff" />
+                    {s.brand
+                      ? <FontAwesome6 name={s.icon} size={20} color="#fff" />
+                      : <MaterialCommunityIcons name={s.icon} size={22} color="#fff" />}
                   </View>
                   <Text style={styles.socialIconLabel}>{s.label}</Text>
                 </TouchableOpacity>

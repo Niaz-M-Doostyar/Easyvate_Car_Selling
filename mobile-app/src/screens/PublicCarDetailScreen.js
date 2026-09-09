@@ -148,7 +148,6 @@ export default function PublicCarDetailScreen({ navigation, route }) {
     contact?.instagram && { icon: 'instagram', color: '#c13584', url: socialUrl(contact.instagram), label: 'Instagram' },
     contact?.youtube && { icon: 'youtube', color: '#ef4444', url: socialUrl(contact.youtube), label: 'YouTube' },
   ].filter(Boolean);
-
   return (
     <ScreenWrapper title={`${v.manufacturer} ${v.model}`} navigation={navigation} back>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
@@ -233,7 +232,13 @@ export default function PublicCarDetailScreen({ navigation, route }) {
           ))}
         </View>
 
-        {/* Action Buttons */}
+        <View style={[styles.safetyCard, { backgroundColor: c.primary + '10', borderColor: c.primary + '35' }]}>
+          <MaterialCommunityIcons name="shield-check" size={22} color={c.primary} />
+          <Text style={[styles.safetyText, { color: c.onSurfaceVariant, fontFamily, ...textStyle }]}>
+            {t('social_features_disabled')}
+          </Text>
+        </View>
+
         <View style={[styles.actionRow, isRTL && styles.rowReverse]}>
           <DetailAction icon="phone" label={t('Call Now')} color={c.primary} disabled={!phoneUrl(contact?.phone)} onPress={handleCall} fontFamily={fontFamily} isRTL={isRTL} />
           <DetailAction icon="whatsapp" label={t('WhatsApp')} color="#25D366" disabled={!whatsappUrl(contact?.phone)} onPress={handleWhatsApp} fontFamily={fontFamily} isRTL={isRTL} />
@@ -285,6 +290,8 @@ const styles = StyleSheet.create({
   actionText: { flexShrink: 1, fontSize: 12, fontWeight: '800', textAlign: 'center' },
   actionDisabled: { opacity: 0.42 },
   actionPressed: { opacity: 0.72 },
+  safetyCard: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, borderWidth: 1, borderRadius: 14, padding: 14 },
+  safetyText: { flex: 1, fontSize: 12, lineHeight: 18 },
   infoCard: { borderRadius: 16, padding: 16, gap: 8 },
   sectionTitle: { fontSize: 17, fontWeight: '800', marginBottom: 4 },
   description: { fontSize: 14, lineHeight: 22 },
