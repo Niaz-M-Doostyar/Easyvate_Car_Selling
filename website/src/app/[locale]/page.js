@@ -14,6 +14,7 @@ import { Autoplay, Navigation, Pagination } from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
+import styles from './home.module.css';
 
 const getImageUrl = (path) => publicAssetUrl(path, '/img/cars/car-1.jpg');
 
@@ -51,7 +52,6 @@ export default function HomePage() {
     brand: '', model: '', bodyStyle: '', year: '', transmission: '',
     mileage: '', fuelType: '', steering: '', color: '', minPrice: '', maxPrice: '',
   });
-  const [searchTerm, setSearchTerm] = useState('');
 
   // Fetch vehicles for filter dropdowns
   useEffect(() => {
@@ -81,18 +81,8 @@ export default function HomePage() {
     });
   };
 
-  const handleSearchChange = (e) => setSearchTerm(e.target.value);
-  const resetFilters = () => {
-    setDraftFilters({
-      brand: '', model: '', bodyStyle: '', year: '', transmission: '',
-      mileage: '', fuelType: '', steering: '', color: '', minPrice: '', maxPrice: '',
-    });
-    setSearchTerm('');
-  };
-
   const searchCars = () => {
     const params = new URLSearchParams();
-    if (searchTerm) params.set('q', searchTerm);
     Object.entries(draftFilters).forEach(([key, value]) => {
       if (value) params.set(key, value);
     });
@@ -122,32 +112,30 @@ export default function HomePage() {
     <>
       <Header />
 
-      {/* Hero Section – Overlay filter on desktop, stack on mobile */}
-      <section className="hero" style={{ position: 'relative', overflow: 'hidden' }}>
+      <main className={styles.home}>
+      <section className={styles.hero}>
+        {carouselSlides.length > 0 ? (
         <Swiper
           modules={[Autoplay, Navigation, Pagination]}
           spaceBetween={0}
           slidesPerView={1}
           loop={carouselSlides.length > 1}           // loop only if enough slides
           autoplay={{ delay: 5000, disableOnInteraction: false }} // keep playing after user click
-          navigation
-          pagination={{ clickable: true }}
-          className="hero-carousel"
+          navigation={carouselSlides.length > 1}
+          pagination={carouselSlides.length > 1 ? { clickable: true } : false}
+          className={styles.heroCarousel}
         >
           {carouselSlides.map((slide, index) => (
             <SwiperSlide key={slide.id || index}>
               <div
-                className="hero__slide"
+                className={styles.heroSlide}
                 style={{
-                  backgroundImage: `url(${getImageUrl(slide.image)})`,
-                  backgroundSize: 'cover',
-                  backgroundPosition: 'center',
-                  height: '700px',
+                  backgroundImage: `linear-gradient(0deg, rgba(16, 27, 45, .78), transparent 75%), url(${JSON.stringify(getImageUrl(slide.image))})`,
                 }}
               >
                 <div className="container h-100">
                   <div className="row h-100 align-items-center">
-                    <div className="col-lg-7">
+                    <div className={styles.heroCopy}>
                       <div className="hero__text">
                         <div className="hero__text__title">
                           <h2>{slide.title}</h2>
@@ -167,36 +155,13 @@ export default function HomePage() {
             </SwiperSlide>
           ))}
         </Swiper>
+        ) : <div className={`${styles.heroSlide} ${styles.heroFallback}`} />}
 
-        {/* Filter Panel – overlaid on desktop */}
-        <div className="hero__tab" style={{
-          position: 'absolute',
-          top: '60%',
-          [locale !== 'en' ? 'left' : 'right']: '5%',
-          transform: 'translateY(-50%)',
-          width: '350px',
-          background: '#F6F9FC',
-          padding: '20px',
-          borderRadius: '8px',
-          boxShadow: '0 5px 20px rgba(0,0,0,0.1)',
-          zIndex: 10,
-        }}>
+        <div className={styles.filterPanel}>
           <div className="car__filter">
-            <h5 style={{ marginBottom: '15px' }}>{t('car_filter') || 'Car Filter'}</h5>
-            <form onSubmit={(e) => e.preventDefault()}>
-              {/* Search input – full width */}
-              {/* <div className="car__search" style={{ marginBottom: '15px' }}>
-                <input
-                  type="text"
-                  placeholder={t('search_placeholder') || "Search cars..."}
-                  value={searchTerm}
-                  onChange={handleSearchChange}
-                  style={{ width: '100%', padding: '8px' }}
-                />
-              </div> */}
-
-              {/* Two‑column grid for dropdowns */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '10px' }}>
+            <h5>{t('car_filter') || 'Car Filter'}</h5>
+            <form onSubmit={(e) => { e.preventDefault(); searchCars(); }}>
+              <div className={styles.filterGrid}>
                 <select name="brand" value={draftFilters.brand} onChange={handleDraftChange}>
                   <option value="">{t('brand') || 'Select Brand'}</option>
                   {getUniqueValues('manufacturer').map(b => (
@@ -268,7 +233,7 @@ export default function HomePage() {
 
               {/* Buttons */}
               <div className="car__filter__btn">
-                <button type="button" className="site-btn" onClick={searchCars}>
+                <button type="submit" className="site-btn">
                   {t('search') || 'Searching'}
                 </button>
               </div>
@@ -276,41 +241,8 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Responsive CSS: on smaller screens, remove absolute positioning and make filter stack below */}
-        <style jsx>{`
-          @media (max-width: 991px) {
-            .hero-carousel {
-              height: 500px;
-              }
-              .hero__tab {
-                position: relative;
-                top: auto;
-                right: auto;
-                left: auto;
-                transform: none;
-                width: calc(100% - 40px);
-                max-width: 400px;
-                margin: 20px auto;
-                display: none;
-                visibility: hidden;
-                pointer-events: none;
-              }
-              .hero__tab .filter-grid {
-                grid-template-columns: 1fr 1fr !important;
-              }
-            }
-          @media (max-width: 576px) {
-            .hero-carousel {
-              height: 400px;
-              }
-              .hero__tab .filter-grid {
-                grid-template-columns: 1fr !important;
-              }
-            }
-        `}</style>
       </section>
 
-      {/* All other sections remain unchanged */}
       <section className="services spad">
         <div className="container">
           <div className="row">
@@ -355,10 +287,10 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="chooseus spad">
+      <section className={`chooseus spad ${styles.choose}`}>
         <div className="container">
-          <div className="row">
-            <div className="col-lg-5">
+          <div className={styles.chooseGrid}>
+            <div>
               <div className="chooseus__text">
                 <div className="section-title">
                   <h2>{t('choose')}</h2>
@@ -370,18 +302,14 @@ export default function HomePage() {
                   <li><i className="fa fa-check-circle"></i> {t('fair')}</li>
                   <li><i className="fa fa-check-circle"></i> {t('easyExchange')}</li>
                 </ul>
-                <a href="#" className="primary-btn">{t('about')}</a>
+                <Link href={`/${locale}/about`} className="primary-btn">{t('about')}</Link>
               </div>
             </div>
-          </div>
-        </div>
-        <div className="chooseus__video">
-          {chooseVideo ? (
-            <>
+        {chooseVideo?.videoPath && (
+          <div className={styles.video}>
               <video
                 ref={videoRef}
                 poster="/img/chooseus-video.png"
-                style={{ width: '100%', height: '100%', objectFit: 'inherit', cursor: 'pointer' }}
                 controls
                 preload="metadata"
                 loop={false}
@@ -404,12 +332,9 @@ export default function HomePage() {
                   <i className="fa fa-play"></i>
                 </div>
               )}
-            </>
-          ) : (
-            <div style={{ width: '100%', height: '100%', background: '#ccc', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              {t('video_unavailable') || 'Video unavailable'}
-            </div>
-          )}
+          </div>
+        )}
+        </div>
         </div>
       </section>
 
@@ -443,7 +368,7 @@ export default function HomePage() {
               currentCars.map(car => {
                 const title = `${car.manufacturer} ${car.model} ${car.year}`;
                 return (
-                  <div key={car.id} className="col-lg-3 col-md-4 col-sm-6 mix">
+                  <div key={car.id} className={`col-lg-3 col-md-4 col-sm-6 mix ${styles.vehicleColumn}`}>
                     <div className="car__item">
                       <div className="car__item__pic__slider">
                         <Swiper
@@ -459,7 +384,7 @@ export default function HomePage() {
                           {car.images.length > 0 ? (
                             car.images.map((img, idx) => (
                               <SwiperSlide key={idx}>
-                                <img src={getImageUrl(img)} alt="" />
+                                <img src={getImageUrl(img)} alt={idx === 0 ? title : ''} loading="lazy" decoding="async" />
                               </SwiperSlide>
                             ))
                           ) : (
@@ -514,7 +439,7 @@ export default function HomePage() {
                 modules={[Autoplay, Navigation, Pagination]}
                 spaceBetween={30}
                 slidesPerView={3}
-                loop={testimonials.length > 1}
+                loop={testimonials.length > 3}
                 autoplay={{ delay: 5000, disableOnInteraction: false }}
                 navigation
                 pagination={{ clickable: true }}
@@ -547,11 +472,11 @@ export default function HomePage() {
         </div>
       </section>
 
-      <div className="cta-app-download">
+      <div className={`cta-app-download ${styles.appDownloads}`}>
         <div className="container">
           <div className="row">
             <div className="col-lg-6 col-md-6">
-              <div className="cta__item app-store-box" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', backgroundImage: 'url(/img/cta/cta-1.jpg)', backgroundSize: 'cover', backgroundPosition: 'center', padding: '30px', borderRadius: '10px', minHeight: '200px' }}>
+              <div className={`cta__item app-store-box ${styles.appCard}`}>
                 <div className="app-text" style={{ color: '#fff' }}>
                   <h4>{t('downloadAppStore')}</h4>
                   <p>{t('appStoreDesc')}</p>
@@ -559,23 +484,24 @@ export default function HomePage() {
                     <img src="/img/cta/appStore.png" alt="App Store" style={{ width: '120px', marginTop: '10px' }} />
                   </a>
                 </div>
-                <div className="app-image"><img src="/img/cta/app.png" alt="App Screenshot" style={{ maxHeight: '150px', borderRadius: '10px' }} /></div>
+                <div className={styles.appImage}><img src="/img/cta/app.png" alt="" loading="lazy" /></div>
               </div>
             </div>
             <div className="col-lg-6 col-md-6">
-              <div className="cta__item play-store-box" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', backgroundImage: 'url(/img/cta/cta-2.jpg)', backgroundSize: 'cover', backgroundPosition: 'center', padding: '30px', borderRadius: '10px', minHeight: '200px' }}>
+              <div className={`cta__item play-store-box ${styles.appCard}`}>
                 <div className="app-text" style={{ color: '#fff' }}>
                   <h4>{t('downloadPlayStore')}</h4>
                   <p>{t('playStoreDesc')}</p>
                   <a href="https://play.google.com/store/apps/details?id=com.niazi.khpalwak.motors&pcampaignid" target='blank'><img src="/img/cta/playStore.png" alt="Play Store" style={{ width: '120px', marginTop: '10px' }} /></a>
                 </div>
-                <div className="app-image"><img src="/img/cta/app.png" alt="App Screenshot" style={{ maxHeight: '150px', borderRadius: '10px' }} /></div>
+                <div className={styles.appImage}><img src="/img/cta/app.png" alt="" loading="lazy" /></div>
               </div>
             </div>
           </div>
         </div>
       </div>
 
+      </main>
       <Footer />
     </>
   );
