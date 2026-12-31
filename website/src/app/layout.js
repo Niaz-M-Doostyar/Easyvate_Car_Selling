@@ -1,28 +1,29 @@
 import { headers } from 'next/headers';
-import { Manrope } from 'next/font/google';
+import { Plus_Jakarta_Sans } from 'next/font/google';
+import LenisProvider from '@/components/LenisProvider';
 import './globals.css';
 import './showroom.css';
 
-const manrope = Manrope({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700', '800'],
   display: 'swap',
-  variable: '--font-manrope',
+  variable: '--font-jakarta',
 });
 
 export const metadata = {
   title: {
-    default: 'Niazi Khpalwak Motors — Modern Automotive Showroom',
+    default: 'Niazi Khpalwak Motors — Modern Car Selling & Ads Marketplace',
     template: '%s | Niazi Khpalwak Motors',
   },
   description:
-    'Trusted automotive showroom in Kandahar, Afghanistan. Explore imported container vehicles, licensed cars, fair exchanges, and verified deals.',
+    'Afghanistan’s modern car selling & vehicle ads marketplace. Browse verified container imports, licensed vehicles, compare cars side-by-side, and connect directly with our showroom.',
 };
 
 export const viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#f5f7f8',
+  themeColor: '#ffffff',
 };
 
 export default async function RootLayout({ children }) {
@@ -31,14 +32,9 @@ export default async function RootLayout({ children }) {
   const dir = locale === 'en' ? 'ltr' : 'rtl';
 
   return (
-    <html lang={locale} dir={dir} className={manrope.variable}>
-      <body className="nk-body">
-        <div className="nk-ambient-bg" aria-hidden="true">
-          <div className="nk-blob nk-blob-1" />
-          <div className="nk-blob nk-blob-2" />
-          <div className="nk-blob nk-blob-3" />
-        </div>
-        {children}
+    <html lang={locale} dir={dir} className={jakarta.variable}>
+      <body className="vm-body">
+        <LenisProvider>{children}</LenisProvider>
       </body>
     </html>
   );

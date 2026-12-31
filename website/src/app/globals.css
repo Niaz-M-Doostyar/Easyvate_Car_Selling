@@ -7,15 +7,14 @@
 }
 
 html {
-  scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
 }
 
-body.nk-body {
+body.vm-body {
   margin: 0;
-  background: var(--bg);
-  color: var(--ink);
-  font-family: var(--font-sans);
+  background: var(--vm-bg);
+  color: var(--vm-ink);
+  font-family: var(--vm-font);
   line-height: 1.6;
   text-align: start;
   -webkit-font-smoothing: antialiased;
@@ -66,16 +65,10 @@ p {
 }
 
 :focus-visible {
-  outline: 2px solid var(--gold);
+  outline: 2px solid var(--vm-primary);
   outline-offset: 2px;
 }
 
-.nk-icon {
-  flex-shrink: 0;
-  display: inline-block;
-  vertical-align: middle;
-}
-
-[dir="rtl"] .nk-flip-rtl {
+[dir="rtl"] .vm-flip-rtl {
   transform: scaleX(-1);
 }

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'next/navigation';
+import { MapPin, Phone, Mail, Clock, ArrowUp } from 'lucide-react';
 import { Icon } from '@/components/Icons';
 import { fetchCached, getCachedSync } from '@/lib/clientCache';
 
@@ -18,7 +19,6 @@ export default function Footer({ isSpa = false, onNavigateSection }) {
   const params = useParams();
   const locale = params?.locale || 'en';
   const cacheKey = `/api/footer?locale=${locale}`;
-
   const [contact, setContact] = useState(() => getCachedSync(cacheKey)?.contact || null);
 
   useEffect(() => {
@@ -43,79 +43,65 @@ export default function Footer({ isSpa = false, onNavigateSection }) {
   const hours = contact?.weekdays || '8AM - 5PM';
   const description = contact?.description || t('footerDesc');
 
-  const jump = (e, sectionId) => {
+  const jump = (e, id) => {
     if (isSpa && onNavigateSection) {
       e.preventDefault();
-      onNavigateSection(sectionId);
+      onNavigateSection(id);
     }
   };
 
   return (
-    <footer className="nk-footer">
-      <div className="nk-container">
-        <div className="nk-footer-grid">
+    <footer className="vm-footer">
+      <div className="vm-container">
+        <div className="vm-footer-grid">
           <div>
-            <Link
-              href={`/${locale}`}
-              onClick={(e) => jump(e, 'top')}
-              className="nk-brand"
-              dir="ltr"
-              style={{ marginBottom: 14 }}
-            >
-              <img src="/img/NiazaiKhapalwak.jpeg" alt="Niazi Khpalwak Motors" className="nk-brand-logo" />
-              <span className="nk-brand-text">
-                <span className="nk-brand-name">niazi khpalwak.</span>
-                <span className="nk-brand-sub">Motors Showroom</span>
-              </span>
+            <Link href={`/${locale}`} onClick={(e) => jump(e, 'top')} className="vm-brand" dir="ltr" style={{ marginBottom: 14 }}>
+              <img src="/img/NiazaiKhapalwak.jpeg" alt="Niazi Khpalwak Motors" className="vm-brand-logo" />
+              <div>
+                <div className="vm-brand-name">Niazi Khpalwak</div>
+                <div className="vm-brand-sub">Motors Market</div>
+              </div>
             </Link>
-            <p style={{ fontSize: 14, lineHeight: 1.75, color: 'var(--muted)', maxWidth: '38ch' }}>
-              {description}
-            </p>
-            <div className="nk-footer-socials">
-              <a href={facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook">
-                <Icon name="facebook" size={15} />
-              </a>
-              <a href={twitter} target="_blank" rel="noopener noreferrer" aria-label="TikTok">
-                <Icon name="tiktok" size={15} />
-              </a>
-              <a href={instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram">
-                <Icon name="instagram" size={15} />
-              </a>
-              <a href={youtube} target="_blank" rel="noopener noreferrer" aria-label="YouTube">
-                <Icon name="youtube" size={16} />
-              </a>
+            <p style={{ fontSize: 14, lineHeight: 1.75, color: 'var(--vm-muted)', maxWidth: '38ch' }}>{description}</p>
+            <div style={{ display: 'flex', gap: 8, marginTop: 16 }}>
+              {[
+                { href: facebook, icon: 'facebook', label: 'Facebook' },
+                { href: twitter, icon: 'tiktok', label: 'TikTok' },
+                { href: instagram, icon: 'instagram', label: 'Instagram' },
+                { href: youtube, icon: 'youtube', label: 'YouTube' },
+              ].map((s) => (
+                <a
+                  key={s.label}
+                  href={s.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={s.label}
+                  className="vm-icon-btn"
+                  style={{ width: 38, paddingInline: 0 }}
+                >
+                  <Icon name={s.icon} size={15} />
+                </a>
+              ))}
             </div>
           </div>
 
           <div>
             <h5>{t('quick')}</h5>
-            <ul className="nk-footer-links">
-              <li>
-                <Link href={`/${locale}`} onClick={(e) => jump(e, 'top')}>{t('home')}</Link>
-              </li>
-              <li>
-                <Link href={`/${locale}#inventory`} onClick={(e) => jump(e, 'inventory')}>{t('cars')}</Link>
-              </li>
-              <li>
-                <Link href={`/${locale}#services`} onClick={(e) => jump(e, 'services')}>{t('service')}</Link>
-              </li>
-              <li>
-                <Link href={`/${locale}#about`} onClick={(e) => jump(e, 'about')}>{t('about')}</Link>
-              </li>
-              <li>
-                <Link href={`/${locale}#contact`} onClick={(e) => jump(e, 'contact')}>{t('contact')}</Link>
-              </li>
-              <li>
-                <Link href={`/${locale}/privacy-policy`}>{t('privacy_title') || 'Privacy Policy'}</Link>
-              </li>
+            <ul className="vm-footer-links">
+              <li><Link href={`/${locale}`} onClick={(e) => jump(e, 'top')}>{t('home')}</Link></li>
+              <li><Link href={`/${locale}#inventory`} onClick={(e) => jump(e, 'inventory')}>{t('cars')}</Link></li>
+              <li><Link href={`/${locale}#services`} onClick={(e) => jump(e, 'services')}>{t('service')}</Link></li>
+              <li><Link href={`/${locale}#about`} onClick={(e) => jump(e, 'about')}>{t('about')}</Link></li>
+              <li><Link href={`/${locale}#contact`} onClick={(e) => jump(e, 'contact')}>{t('contact')}</Link></li>
+              <li><Link href={`/${locale}/privacy-policy`}>{t('privacy_title') || 'Privacy Policy'}</Link></li>
             </ul>
           </div>
 
           <div>
             <h5>{t('topBrand')}</h5>
-            <ul className="nk-footer-links">
+            <ul className="vm-footer-links">
               <li><Link href={`/${locale}/car?brand=Toyota`}>{t('toyota')}</Link></li>
-              <li><Link href={`/${locale}/car?brand=Lexus`}>{t('luxus')}</Link></li>
+              <li><Link href={`/${locale}/car?brand=Lexus`}>Lexus</Link></li>
               <li><Link href={`/${locale}/car?brand=Mercedes`}>{t('mercedes')}</Link></li>
               <li><Link href={`/${locale}/car?brand=BMW`}>{t('bmw')}</Link></li>
             </ul>
@@ -123,36 +109,25 @@ export default function Footer({ isSpa = false, onNavigateSection }) {
 
           <div>
             <h5>{t('address')}</h5>
-            <ul className="nk-footer-links">
-              <li>
-                <Icon name="map-pin" size={15} style={{ color: 'var(--accent)' }} />
-                <span>{address}</span>
-              </li>
-              <li>
-                <Icon name="phone" size={15} style={{ color: 'var(--accent)' }} />
-                <a href={`tel:${phone}`} dir="ltr">{phone}</a>
-              </li>
-              <li>
-                <Icon name="mail" size={15} style={{ color: 'var(--accent)' }} />
-                <a href={`mailto:${email}`}>{email}</a>
-              </li>
-              <li>
-                <Icon name="clock" size={15} style={{ color: 'var(--accent)' }} />
-                <span>{hours}</span>
-              </li>
+            <ul className="vm-footer-links">
+              <li><MapPin size={15} style={{ color: 'var(--vm-primary)', flexShrink: 0 }} /><span>{address}</span></li>
+              <li><Phone size={15} style={{ color: 'var(--vm-primary)', flexShrink: 0 }} /><a href={`tel:${phone}`} dir="ltr">{phone}</a></li>
+              <li><Mail size={15} style={{ color: 'var(--vm-primary)', flexShrink: 0 }} /><a href={`mailto:${email}`}>{email}</a></li>
+              <li><Clock size={15} style={{ color: 'var(--vm-primary)', flexShrink: 0 }} /><span>{hours}</span></li>
             </ul>
           </div>
         </div>
 
-        <div className="nk-footer-bottom">
+        <div className="vm-footer-bottom">
           <p>{t('footer_rights')}</p>
           <button
             type="button"
-            className="nk-btn nk-btn-outline"
-            style={{ padding: '8px 16px', fontSize: 12.5 }}
+            className="vm-btn vm-btn-outline"
+            style={{ padding: '7px 14px', fontSize: 12.5 }}
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           >
-            <span>Back to top ↑</span>
+            <ArrowUp size={14} />
+            <span>Top</span>
           </button>
         </div>
       </div>
