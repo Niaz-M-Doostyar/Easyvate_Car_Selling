@@ -1,18 +1,27 @@
-'use client';
-
 import i18next from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import resourcesToBackend from 'i18next-resources-to-backend';
+import enCommon from '@/locales/en/common.json';
+import faCommon from '@/locales/fa/common.json';
+import psCommon from '@/locales/ps/common.json';
 
-i18next
-  .use(initReactI18next)
-  .use(resourcesToBackend((language, namespace) => 
-    import(`@/locales/${language}/${namespace}.json`)
-  ))
-  .init({
+const resources = {
+  en: { common: enCommon },
+  fa: { common: faCommon },
+  ps: { common: psCommon },
+};
+
+if (!i18next.isInitialized) {
+  i18next.use(initReactI18next).init({
+    resources,
+    lng: 'en',
     fallbackLng: 'en',
-    interpolation: { escapeValue: false },
+    defaultNS: 'common',
+    ns: ['common'],
     supportedLngs: ['en', 'fa', 'ps'],
+    interpolation: { escapeValue: false },
+    initImmediate: false,
+    react: { useSuspense: false },
   });
+}
 
 export default i18next;

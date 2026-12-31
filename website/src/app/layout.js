@@ -1,52 +1,44 @@
-import Script from 'next/script';
 import { headers } from 'next/headers';
+import { Manrope } from 'next/font/google';
 import './globals.css';
-import RouteChangeHandler from '@/components/RouteChangeHandler';
+import './showroom.css';
+
+const manrope = Manrope({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  display: 'swap',
+  variable: '--font-manrope',
+});
+
+export const metadata = {
+  title: {
+    default: 'Niazi Khpalwak Motors — Modern Automotive Showroom',
+    template: '%s | Niazi Khpalwak Motors',
+  },
+  description:
+    'Trusted automotive showroom in Kandahar, Afghanistan. Explore imported container vehicles, licensed cars, fair exchanges, and verified deals.',
+};
+
+export const viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  themeColor: '#f5f7f8',
+};
 
 export default async function RootLayout({ children }) {
   const headersList = await headers();
   const locale = headersList.get('x-locale') || 'en';
   const dir = locale === 'en' ? 'ltr' : 'rtl';
-  console.log('Detected locale:', locale, 'Direction:', dir);
-
-  // Common styles (always loaded)
-  const commonStyles = [
-    <link key="bootstrap" rel="stylesheet" href="/css/bootstrap.min.css" />,
-    <link key="font-awesome" rel="stylesheet" href="/css/font-awesome.min.css" />,
-    <link key="elegant-icons" rel="stylesheet" href="/css/elegant-icons.css" />,
-    <link key="magnific-popup" rel="stylesheet" href="/css/magnific-popup.css" />,
-    <link key="jquery-ui" rel="stylesheet" href="/css/jquery-ui.min.css" />,
-    <link key="owl-carousel" rel="stylesheet" href="/css/owl.carousel.min.css" />,
-    <link key="slicknav" rel="stylesheet" href="/css/slicknav.min.css" />,
-    <link key="font-awesome-cdn" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  ];
-
-  // Main theme styles – choose one based on locale
-  const themeStyles = locale === 'en'
-    ? <link key="style" rel="stylesheet" href="/css/style.css" />
-    : <link key="rtl-style" rel="stylesheet" href="/css/rtl-style.css" />;
-
-  // Combine all styles
-  const allStyles = [...commonStyles, themeStyles];
 
   return (
-    <html lang={locale} dir={dir}>
-      <head>
-        {allStyles}
-      </head>
-      <body>
+    <html lang={locale} dir={dir} className={manrope.variable}>
+      <body className="nk-body">
+        <div className="nk-ambient-bg" aria-hidden="true">
+          <div className="nk-blob nk-blob-1" />
+          <div className="nk-blob nk-blob-2" />
+          <div className="nk-blob nk-blob-3" />
+        </div>
         {children}
-        <RouteChangeHandler />
-        {/* Template JS files – unchanged */}
-        <Script src="/js/jquery-3.3.1.min.js" strategy="beforeInteractive" />
-        <Script src="/js/bootstrap.min.js" strategy="beforeInteractive" />
-        <Script src="/js/jquery.nice-select.min.js" strategy="beforeInteractive" />
-        <Script src="/js/jquery-ui.min.js" strategy="beforeInteractive" />
-        <Script src="/js/jquery.magnific-popup.min.js" strategy="beforeInteractive" />
-        <Script src="/js/mixitup.min.js" strategy="beforeInteractive" />
-        <Script src="/js/jquery.slicknav.js" strategy="beforeInteractive" />
-        <Script src="/js/owl.carousel.min.js" strategy="beforeInteractive" />
-        <Script src="/js/main.js" strategy="afterInteractive" />
       </body>
     </html>
   );

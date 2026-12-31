@@ -1,29 +1,38 @@
 import Link from 'next/link';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { Icon } from '@/components/Icons';
 import { getAboutData } from '@/lib/db';
 import { publicAssetUrl } from '@/utils/publicAssetUrl';
 
 const getImageUrl = (path) => publicAssetUrl(path, '/img/clients/client-1.png');
 
 export default async function AboutUs({ params }) {
-  // ✅ Await the params Promise
   const { locale } = await params;
   const messages = (await import(`@/locales/${locale}/common.json`)).default;
-
-  // Fetch about content and logos (still using English, but could pass locale)
   const { about, logos } = await getAboutData(locale);
 
-  // Fallback values (original static content) – now use translations
   const data = about || {
-    title: messages.about_title || 'Welcome to Niazay Khpalwak Car Showroom',
+    title: messages.about_title || 'Welcome to Niazai Khpalwak Car Showroom',
     subtitle: messages.about_subtitle || 'Your Trusted Platform for Buying and Selling Vehicles',
-    description: messages.about_description || 'Niazay Khpalwak Car Showroom is a trusted platform for buying and selling high-quality vehicles. We specialize in container imported cars, licensed vehicles, and a wide variety of brands including Toyota, BMW, Mercedes, Luxes, and more. Our goal is to connect buyers and sellers easily while providing transparent pricing, reliable vehicles, and excellent customer service to thousands of satisfied clients.',
-    wide_feature: messages.wide_feature || 'We offer a large selection of cars including container imports, licensed vehicles, luxury cars, and family vehicles from top brands around the world.',
-    trust_feature: messages.trust_feature || 'Our platform connects buyers and sellers in a secure and transparent way, helping customers find the best deals with confidence.',
-    professional_feature: messages.professional_feature || 'We import high-quality vehicles from international markets and ensure they meet customer expectations in terms of performance and reliability.',
-    about_us: messages.about_us || 'Niazay Khpalwak Car Showroom has built a strong reputation for providing reliable vehicles and honest service. Our marketplace includes container cars, licensed cars, and exchange options that help customers easily find the car that fits their needs and budget.',
-    experience: messages.experience || 'With years of experience in the automotive industry, we have served thousands of customers and built long-term relationships with car dealers and import partners. Our focus is on quality vehicles, transparent transactions, and customer satisfaction.',
+    description:
+      messages.about_description ||
+      'Niazai Khpalwak Car Showroom is a trusted platform for buying and selling high-quality vehicles. We specialize in container imported cars, licensed vehicles, and a wide variety of brands including Toyota, BMW, Mercedes, Lexus, and more.',
+    wide_feature:
+      messages.wide_feature ||
+      'We offer a large selection of cars including container imports, licensed vehicles, luxury cars, and family vehicles from top brands around the world.',
+    trust_feature:
+      messages.trust_feature ||
+      'Our platform connects buyers and sellers in a secure and transparent way, helping customers find the best deals with confidence.',
+    professional_feature:
+      messages.professional_feature ||
+      'We import high-quality vehicles from international markets and ensure they meet customer expectations in terms of performance and reliability.',
+    about_us:
+      messages.about_us ||
+      'Niazai Khpalwak Car Showroom has built a strong reputation for providing reliable vehicles and honest service.',
+    experience:
+      messages.experience ||
+      'With years of experience in the automotive industry, we have served thousands of customers and built long-term relationships with dealers and import partners.',
     choose_trust: messages.choose_trust || 'All vehicles come from verified dealers and trusted suppliers.',
     choose_quality: messages.choose_quality || 'We carefully select vehicles to ensure reliability and performance.',
     choose_process: messages.choose_process || 'Our platform makes buying or selling cars simple and convenient.',
@@ -33,185 +42,175 @@ export default async function AboutUs({ params }) {
     <>
       <Header />
 
-      {/* Breadcrumb */}
-      <div
-        className="breadcrumb-option"
-        style={{
-          backgroundImage: 'url(/img/breadcrumb-bg.jpg)',
-          backgroundSize: 'cover',
-          backgroundPosition: 'center'
-        }}
-      >
-        <div className="container">
-          <div className="row">
-            <div className="col-lg-12 text-center">
-              <div className="breadcrumb__text">
-                <h2>{messages.about || 'About Us'}</h2>
-                <div className="breadcrumb__links">
-                  <Link href={`/${locale}`}><i className="fa fa-home"></i> {messages.home || 'Home'}</Link>
-                  <span>{messages.about || 'About Us'}</span>
+      {/* Page Banner */}
+      <section className="nk-page-banner">
+        <div className="nk-container nk-page-banner-inner">
+          <h1>{messages.about || 'About Us'}</h1>
+          <nav className="nk-breadcrumb" aria-label="Breadcrumb">
+            <Link href={`/${locale}`}>
+              <Icon name="home" size={14} /> {messages.home || 'Home'}
+            </Link>
+            <span>/</span>
+            <span className="nk-breadcrumb-current">{messages.about || 'About Us'}</span>
+          </nav>
+        </div>
+      </section>
+
+      <main>
+        {/* Intro & Feature Cards */}
+        <section className="nk-section">
+          <div className="nk-container">
+            <div className="nk-section-head">
+              <span className="nk-eyebrow">{messages.about || 'About Us'}</span>
+              <h2 className="nk-section-title">{data.title}</h2>
+              <p style={{ fontSize: 16, fontWeight: 700, color: 'var(--gold-deep)', marginBottom: 12 }}>
+                {data.subtitle}
+              </p>
+              <p className="nk-section-desc">{data.description}</p>
+            </div>
+
+            <div className="nk-grid-3" style={{ marginBottom: 28 }}>
+              <div className="nk-feature-card">
+                <div className="nk-icon-badge">
+                  <Icon name="car" size={24} />
                 </div>
+                <h3 style={{ fontSize: 18, fontWeight: 800 }}>
+                  {messages.wide_range_of_vehicles || 'Wide Range of Vehicles'}
+                </h3>
+                <p style={{ fontSize: 14.5, lineHeight: 1.75, color: 'var(--muted)' }}>{data.wide_feature}</p>
+              </div>
+
+              <div className="nk-feature-card">
+                <div className="nk-icon-badge">
+                  <Icon name="shield" size={24} />
+                </div>
+                <h3 style={{ fontSize: 18, fontWeight: 800 }}>
+                  {messages.trusted_marketplace || 'Trusted Marketplace'}
+                </h3>
+                <p style={{ fontSize: 14.5, lineHeight: 1.75, color: 'var(--muted)' }}>{data.trust_feature}</p>
+              </div>
+
+              <div className="nk-feature-card">
+                <div className="nk-icon-badge">
+                  <Icon name="globe" size={24} />
+                </div>
+                <h3 style={{ fontSize: 18, fontWeight: 800 }}>
+                  {messages.professional_car_import_services || 'Professional Car Import Services'}
+                </h3>
+                <p style={{ fontSize: 14.5, lineHeight: 1.75, color: 'var(--muted)' }}>{data.professional_feature}</p>
+              </div>
+            </div>
+
+            <div className="nk-grid-2">
+              <div className="nk-card">
+                <h3 style={{ fontSize: 20, fontWeight: 800, marginBottom: 12 }}>
+                  {messages.about_our_marketplace || 'About Our Marketplace'}
+                </h3>
+                <p style={{ fontSize: 15, lineHeight: 1.8, color: 'var(--muted)' }}>{data.about_us}</p>
+              </div>
+              <div className="nk-card">
+                <h3 style={{ fontSize: 20, fontWeight: 800, marginBottom: 12 }}>
+                  {messages.our_experience || 'Our Experience'}
+                </h3>
+                <p style={{ fontSize: 15, lineHeight: 1.8, color: 'var(--muted)' }}>{data.experience}</p>
               </div>
             </div>
           </div>
-        </div>
-      </div>
+        </section>
 
-      {/* About Us Section */}
-      <section className="about spad">
-        <div className="container">
-          <div className="row">
-            <div className="col-lg-12">
-              <div className="section-title about-title">
-                <p style={{ textAlign: 'center', color: '#233a68', fontSize: '24px', fontWeight: 'bold', marginBottom: '20px' }}>
-                  <strong>{data.title}</strong><br />
-                  {data.subtitle}
+        {/* Stats Band */}
+        <section className="nk-section nk-section-dark">
+          <div className="nk-container">
+            <div className="nk-grid-3">
+              <div className="nk-stat-card">
+                <div className="nk-stat-num">300+</div>
+                <p style={{ fontSize: 15, fontWeight: 700, color: '#e2e8f0' }}>
+                  {messages.vehicles_available || 'Vehicles Available'}
                 </p>
-                <p style={{ textAlign: 'center' }}>{data.description}</p>
+              </div>
+              <div className="nk-stat-card">
+                <div className="nk-stat-num">1,000+</div>
+                <p style={{ fontSize: 15, fontWeight: 700, color: '#e2e8f0' }}>
+                  {messages.cars_sold || 'Cars Sold'}
+                </p>
+              </div>
+              <div className="nk-stat-card">
+                <div className="nk-stat-num">900+</div>
+                <p style={{ fontSize: 15, fontWeight: 700, color: '#e2e8f0' }}>
+                  {messages.happy_clients || 'Happy Clients'}
+                </p>
               </div>
             </div>
           </div>
-          <div className="about__feature">
-            <div className="row">
-              <div className="col-lg-4 col-md-6 col-sm-6">
-                <div className="about__feature__item">
-                  <img src="/img/about/af-1.png" alt="" />
-                  <h5>{messages.wide_range_of_vehicles || 'Wide Range of Vehicles'}</h5>
-                  <p>{data.wide_feature}</p>
-                </div>
-              </div>
-              <div className="col-lg-4 col-md-6 col-sm-6">
-                <div className="about__feature__item">
-                  <img src="/img/about/af-2.png" alt="" />
-                  <h5>{messages.trusted_marketplace || 'Trusted Marketplace'}</h5>
-                  <p>{data.trust_feature}</p>
-                </div>
-              </div>
-              <div className="col-lg-4 col-md-6 col-sm-6">
-                <div className="about__feature__item">
-                  <img src="/img/about/af-3.png" alt="" />
-                  <h5>{messages.professional_car_import_services || 'Professional Car Import Services'}</h5>
-                  <p>{data.professional_feature}</p>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="row">
-            <div className="col-lg-6 col-md-6 col-sm-6">
-              <div className="about__item">
-                <h5>{messages.about_our_marketplace || 'About Our Marketplace'}</h5>
-                <p>{data.about_us}</p>
-              </div>
-            </div>
-            <div className="col-lg-6 col-md-6 col-sm-6">
-              <div className="about__item">
-                <h5>{messages.our_experience || 'Our Experience'}</h5>
-                <p>{data.experience}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Counter Section */}
-      <div
-        className="counter spad"
-        style={{
-          backgroundImage: 'url(/img/counter-bg.jpg)',
-          backgroundSize: 'cover',
-          backgroundPosition: 'center'
-        }}
-      >
-        <div className="container">
-          <div className="row">
-            <div className="col-lg-4 col-md-6 col-sm-6">
-              <div className="counter__item">
-                <h2 className="counter-num">300</h2><strong>+</strong>
-                <p>{messages.vehicles_available || 'Vehicles Available'}</p>
-              </div>
+        {/* Why Choose Us */}
+        <section className="nk-section nk-section-surface">
+          <div className="nk-container">
+            <div className="nk-section-head">
+              <h2 className="nk-section-title">
+                {messages.why_choose_our_car_services || 'Why Choose Our Car Services'}
+              </h2>
             </div>
-            <div className="col-lg-4 col-md-6 col-sm-6">
-              <div className="counter__item">
-                <h2 className="counter-num">1000</h2><strong>+</strong>
-                <p>{messages.cars_sold || 'Cars Sold'}</p>
-              </div>
-            </div>
-            <div className="col-lg-4 col-md-6 col-sm-6">
-              <div className="counter__item">
-                <h2 className="counter-num">900</h2><strong>+</strong>
-                <p>{messages.happy_clients || 'Happy Clients'}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
 
-      {/* Why Choose Us Section */}
-      <section className="chooseabout spad">
-        <div className="container">
-          <div className="row">
-            <div className="col-lg-12">
-              <div className="section-title text-center">
-                <h2>{messages.why_choose_our_car_services || 'Why Choose Our Car Services'}</h2>
+            <div className="nk-grid-3">
+              <div className="nk-feature-card">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <Icon name="check-circle" size={20} style={{ color: 'var(--gold-deep)' }} />
+                  <h3 style={{ fontSize: 18, fontWeight: 800 }}>
+                    {messages.trusted_dealers || 'Trusted Dealers'}
+                  </h3>
+                </div>
+                <p style={{ fontSize: 14.5, lineHeight: 1.75, color: 'var(--muted)' }}>{data.choose_trust}</p>
               </div>
-            </div>
-          </div>
-          <div className="row">
-            <div className="col-lg-4 col-md-6">
-              <div className="chooseus__item">
-                <h5><i className="fa fa-check-circle"></i> {messages.trusted_dealers || 'Trusted Dealers'}</h5>
-                <p>{data.choose_trust}</p>
-              </div>
-            </div>
-            <div className="col-lg-4 col-md-6">
-              <div className="chooseus__item">
-                <h5><i className="fa fa-check-circle"></i> {messages.quality_vehicles || 'Quality Vehicles'}</h5>
-                <p>{data.choose_quality}</p>
-              </div>
-            </div>
-            <div className="col-lg-4 col-md-6">
-              <div className="chooseus__item">
-                <h5><i className="fa fa-check-circle"></i> {messages.easy_buying_process || 'Easy Buying Process'}</h5>
-                <p>{data.choose_process}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
 
-      {/* Clients / Logos */}
-      <div className="clients spad">
-        <div className="container">
-          <div className="row">
-            <div className="col-lg-12">
-              <div className="section-title client-title">
-                <span>{messages.partner || 'Partner'}</span>
-                <h2>{messages.our_clients || 'Our Clients'}</h2>
+              <div className="nk-feature-card">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <Icon name="check-circle" size={20} style={{ color: 'var(--gold-deep)' }} />
+                  <h3 style={{ fontSize: 18, fontWeight: 800 }}>
+                    {messages.quality_vehicles || 'Quality Vehicles'}
+                  </h3>
+                </div>
+                <p style={{ fontSize: 14.5, lineHeight: 1.75, color: 'var(--muted)' }}>{data.choose_quality}</p>
+              </div>
+
+              <div className="nk-feature-card">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <Icon name="check-circle" size={20} style={{ color: 'var(--gold-deep)' }} />
+                  <h3 style={{ fontSize: 18, fontWeight: 800 }}>
+                    {messages.easy_buying_process || 'Easy Buying Process'}
+                  </h3>
+                </div>
+                <p style={{ fontSize: 14.5, lineHeight: 1.75, color: 'var(--muted)' }}>{data.choose_process}</p>
               </div>
             </div>
           </div>
-          <div className="row">
-            {logos && logos.length > 0 ? (
-              logos.map((logo) => (
-                <div key={logo.id} className="col-lg-3 col-md-4 col-sm-6">
-                  <a href="#" className="client__item">
-                    <img src={getImageUrl(logo.path)} alt={logo.filename} />
-                  </a>
-                </div>
-              ))
-            ) : (
-              // Fallback static images
-              [1, 2, 3, 2, 4, 5, 6, 7].map((num, idx) => (
-                <div key={idx} className="col-lg-3 col-md-4 col-sm-6">
-                  <a href="#" className="client__item">
-                    <img src={`/img/clients/client-${num}.png`} alt="" />
-                  </a>
-                </div>
-              ))
-            )}
+        </section>
+
+        {/* Partners / Clients */}
+        <section className="nk-section">
+          <div className="nk-container">
+            <div className="nk-section-head">
+              <span className="nk-eyebrow">{messages.partner || 'Partner'}</span>
+              <h2 className="nk-section-title">{messages.our_clients || 'Our Clients'}</h2>
+            </div>
+
+            <div className="nk-grid-4">
+              {logos && logos.length > 0
+                ? logos.map((logo) => (
+                    <div key={logo.id} className="nk-client-logo">
+                      <img src={getImageUrl(logo.path)} alt={logo.filename || 'Partner'} loading="lazy" />
+                    </div>
+                  ))
+                : [1, 2, 3, 4, 5, 6, 7, 2].map((num, idx) => (
+                    <div key={idx} className="nk-client-logo">
+                      <img src={`/img/clients/client-${num}.png`} alt="" loading="lazy" />
+                    </div>
+                  ))}
+            </div>
           </div>
-        </div>
-      </div>
+        </section>
+      </main>
 
       <Footer />
     </>

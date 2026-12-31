@@ -1,237 +1,284 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter, useParams } from 'next/navigation';
-import { useState, useEffect } from 'react';
+import { usePathname, useParams } from 'next/navigation';
+import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import i18n from '@/lib/i18n'; // your i18n instance
+import { Icon } from '@/components/Icons';
+import { fetchCached, getCachedSync } from '@/lib/clientCache';
 
-// Helper to ensure URLs have a protocol
-const normalizeUrl = (url) => {
-  if (!url || url === '#') return '#';
-  if (url.startsWith('http://') || url.startsWith('https://')) return url;
-  return `https://${url}`;
-};
+const LANGUAGES = [
+  { code: 'en', label: 'English' },
+  { code: 'ps', label: 'پښتو' },
+  { code: 'fa', label: 'دری' },
+];
 
-export default function Header() {
+export default function Header({ activeSection = 'top', isSpa = false, onNavigateSection }) {
   const pathname = usePathname();
-  const router = useRouter();
   const params = useParams();
-  const locale = params.locale; // e.g., 'en', 'fa', 'ps'
-  const adminLocale = locale === 'fa' ? 'prs' : (locale || 'en');
-  const { t } = useTranslation('common'); // use your common namespace
+  const locale = params?.locale || 'en';
+  const adminLocale = locale === 'fa' ? 'prs' : locale;
+  const { t } = useTranslation('common');
 
-  const [contact, setContact] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const cachedHeader = getCachedSync('/api/header');
+  const [contact, setContact] = useState(cachedHeader?.contact || null);
   const [showLangDropdown, setShowLangDropdown] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const langRef = useRef(null);
 
   useEffect(() => {
-    fetch('/api/header')
-      .then(res => res.json())
-      .then(data => {
-        setContact(data.contact);
-        setLoading(false);
+    let active = true;
+    fetchCached('/api/header', 300_000)
+      .then((data) => {
+        if (active && data?.contact) setContact(data.contact);
       })
-      .catch(err => {
-        console.error('Failed to fetch header data', err);
-        setLoading(false);
-      });
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, []);
 
-  // Fallback values (your original static data)
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    const onDocClick = (e) => {
+      if (langRef.current && !langRef.current.contains(e.target)) {
+        setShowLangDropdown(false);
+      }
+    };
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setShowLangDropdown(false);
+        setMobileOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onDocClick);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onDocClick);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, []);
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
+
   const weekdayHours = contact?.weekdays || '08:00 am to 05:00 pm';
-  const email = contact?.email || 'Info@niazaykhpalwak.com';
+  const email = contact?.email || 'info@niazikhpalwak.com';
   const phone = contact?.phone || '(+93) 700 000 000';
-  const facebook = normalizeUrl(contact?.facebook);
-  const twitter = normalizeUrl(contact?.x);
-  const instagram = normalizeUrl(contact?.instagram);
-  const youtube = normalizeUrl(contact?.youtube);
 
-  // Helper to get the current path without the locale
-  const getCurrentPath = () => {
-    if (!pathname) return '';
+  const currentPath = (() => {
+    if (!pathname) return '/';
     const segments = pathname.split('/');
-    if (segments.length < 2) return '';
-    // Remove the first segment (locale) and join the rest
-    return '/' + segments.slice(2).join('/');
-  };
-  const currentPath = getCurrentPath();
+    const rest = segments.slice(2).join('/');
+    return rest ? `/${rest}` : '/';
+  })();
 
-  const isActive = (path) => currentPath === path;
+  const navItems = [
+    { id: 'top', href: `/${locale}`, path: '/', label: t('home') },
+    { id: 'inventory', href: `/${locale}#inventory`, path: '/car', label: t('cars') },
+    { id: 'services', href: `/${locale}#services`, path: '/services', label: t('service') || 'Services' },
+    { id: 'about', href: `/${locale}#about`, path: '/about', label: t('about') },
+    { id: 'team', href: `/${locale}#team`, path: '/team', label: t('team') },
+    { id: 'contact', href: `/${locale}#contact`, path: '/contact', label: t('contact') },
+  ];
+
+  const handleNavClick = (e, item) => {
+    setMobileOpen(false);
+    if (isSpa && onNavigateSection) {
+      e.preventDefault();
+      onNavigateSection(item.id);
+    }
+  };
 
   const changeLanguage = (newLocale) => {
-  const newPathname = pathname.replace(/^\/[^\/]+/, `/${newLocale}`);
-  const search = window.location.search;
-  window.location.href = `${newPathname}${search}`;
-  setShowLangDropdown(false);
-};
+    const newPathname = pathname
+      ? pathname.replace(/^\/[^/]+/, `/${newLocale}`)
+      : `/${newLocale}`;
+    const search = typeof window !== 'undefined' ? window.location.search : '';
+    const hash = typeof window !== 'undefined' ? window.location.hash : '';
+    setShowLangDropdown(false);
+    setMobileOpen(false);
+    window.location.href = `${newPathname}${search}${hash}`;
+  };
+
+  const currentLangLabel = LANGUAGES.find((l) => l.code === locale)?.label || t('language');
 
   return (
     <>
-      {/* Offcanvas Menu Overlay */}
-      <div className="offcanvas-menu-overlay"></div>
-      <div className="offcanvas-menu-wrapper">
-        <div className="offcanvas__widget">
-          <div className="language-dropdown" style={{ position: 'relative', display: 'inline-block' }}>
-            <button
-              className="primary-btn"
-              onClick={() => setShowLangDropdown(!showLangDropdown)}
-              aria-expanded={showLangDropdown}
-            >
-              {t('language')}
-            </button>
-            {showLangDropdown && (
-              <ul className="dropdown-menu" style={{
-                position: 'absolute',
-                top: '100%',
-                right: 0,
-                background: '#fff',
-                boxShadow: '0 2px 5px rgba(0,0,0,0.1)',
-                listStyle: 'none',
-                padding: '0.5rem 0',
-                margin: 0,
-                zIndex: 1000,
-                minWidth: '120px',
-                display: 'block'
-              }}>
-                <li style={{ padding: '0.25rem 1rem', cursor: 'pointer' }} onClick={() => changeLanguage('en')}>
-                  English
-                </li>
-                <li style={{ padding: '0.25rem 1rem', cursor: 'pointer' }} onClick={() => changeLanguage('ps')}>
-                  پښتو
-                </li>
-                <li style={{ padding: '0.25rem 1rem', cursor: 'pointer' }} onClick={() => changeLanguage('fa')}>
-                  دری
-                </li>
-              </ul>
-            )}
-          </div>
-          <a href={`/admin/${adminLocale}/login`} className="primary-btn">{t('login')}</a>
-        </div>
-        <div className="offcanvas__logo">
-          <Link href={`/${locale}`}><img src="/img/NiazaiKhapalwak.jpeg" alt="logo" /></Link>
-        </div>
-        <div id="mobile-menu-wrap"></div>
-        <ul className="offcanvas__widget__add">
-          <li><i className="fa fa-clock-o"></i> {t('working_hours')} {weekdayHours}</li>
-          <li><i className="fa fa-envelope-o"></i> {email}</li>
-        </ul>
-        <div className="offcanvas__phone__num">
-          <i className="fa fa-phone"></i>
-          <span>{phone}</span>
-        </div>
-        <div className="offcanvas__social">
-          <a href={facebook} target="_blank" rel="noopener noreferrer"><i className="fa-brands fa-facebook"></i></a>
-          <a href={twitter} target="_blank" rel="noopener noreferrer"><i className="fa-brands fa-x-twitter"></i></a>
-          <a href={instagram} target="_blank" rel="noopener noreferrer"><i className="fa-brands fa-instagram"></i></a>
-          <a href={youtube} target="_blank" rel="noopener noreferrer"><i className="fa-brands fa-youtube"></i></a>
-        </div>
-      </div>
-      {/* Offcanvas Menu End */}
+      <header className={`nk-header ${scrolled ? 'is-scrolled' : ''}`}>
+        <div className="nk-container nk-header-inner">
+          <Link
+            href={`/${locale}`}
+            className="nk-brand"
+            dir="ltr"
+            onClick={(e) => {
+              if (isSpa && onNavigateSection) {
+                e.preventDefault();
+                onNavigateSection('top');
+              }
+            }}
+          >
+            <img src="/img/NiazaiKhapalwak.jpeg" alt="Niazi Khpalwak Motors" className="nk-brand-logo" />
+            <span className="nk-brand-text">
+              <span className="nk-brand-name">niazi khpalwak.</span>
+              <span className="nk-brand-sub">Motors Showroom</span>
+            </span>
+          </Link>
 
-      {/* Header Section Begin */}
-      <header className="header">
-        <div className="header__top">
-          <div className="container">
-            <div className="row">
-              <div className="col-lg-7">
-                <ul className="header__top__widget">
-                  <li><i className="fa fa-clock-o"></i> {t('working')} {weekdayHours}</li>
-                  <li><i className="fa fa-envelope-o"></i><a href={`mailto:${email}`}>{email}</a></li>
-                </ul>
-              </div>
-              <div className="col-lg-5">
-                <div className="header__top__right">
-                  <div className="header__top__phone">
-                    <i className="fa fa-phone"></i>
-                    <span><a href={`tel:${phone}`}>{phone}</a></span>
-                  </div>
-                  <div className="header__top__social">
-                    <a href={facebook} target="_blank" rel="noopener noreferrer"><i className="fa-brands fa-facebook"></i></a>
-                    <a href={twitter} target="_blank" rel="noopener noreferrer"><i className="fa-brands fa-tiktok"></i></a>
-                    <a href={instagram} target="_blank" rel="noopener noreferrer"><i className="fa-brands fa-instagram"></i></a>
-                    <a href={youtube} target="_blank" rel="noopener noreferrer"><i className="fa-brands fa-youtube"></i></a>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div className="container">
-          <div className="row">
-            <div className="col-lg-3">
-              <div className="header__logo">
-                <Link href={`/${locale}`}><img src="/img/NiazaiKhapalwak.jpeg" style={{height:'100px', width:'210px', objectFit: 'cover'}} alt="logo" /></Link>
-              </div>
-            </div>
-            <div className="col-lg-9">
-              <div className="header__nav">
-                <nav className="header__menu">
-                  <ul>
-                    <li className={isActive('/') ? 'active' : ''}>
-                      <Link href={`/${locale}`}>{t('home')}</Link>
-                    </li>
-                    <li className={isActive('/about') ? 'active' : ''}>
-                      <Link href={`/${locale}/about`}>{t('about')}</Link>
-                    </li>
-                    <li className={isActive('/car') ? 'active' : ''}>
-                      <Link href={`/${locale}/car`}>{t('cars')}</Link>
-                    </li>
-                    <li className={isActive('/team') ? 'active' : ''}>
-                      <Link href={`/${locale}/team`}>{t('team')}</Link>
-                    </li>
-                    <li className={isActive('/contact') ? 'active' : ''}>
-                      <Link href={`/${locale}/contact`}>{t('contact')}</Link>
-                    </li>
-                  </ul>
-                </nav>
-                <div className="header__nav__widget">
-                  {/* Language Dropdown */}
-                  <div className="language-dropdown" style={{ position: 'relative', display: 'inline-block' }}>
+          <nav className="nk-nav" aria-label="Main navigation">
+            {navItems.map((item) => {
+              const active = isSpa ? activeSection === item.id : currentPath === item.path;
+              return (
+                <Link
+                  key={item.id}
+                  href={item.href}
+                  className={`nk-nav-link ${active ? 'is-active' : ''}`}
+                  onClick={(e) => handleNavClick(e, item)}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+
+          <div className="nk-header-actions">
+            <div className="nk-lang-wrap" ref={langRef}>
+              <button
+                type="button"
+                className="nk-lang-btn"
+                onClick={() => setShowLangDropdown((prev) => !prev)}
+                aria-expanded={showLangDropdown}
+                aria-haspopup="listbox"
+              >
+                <Icon name="globe" size={14} />
+                <span>{currentLangLabel}</span>
+                <Icon name="chevron-down" size={13} />
+              </button>
+              {showLangDropdown && (
+                <div className="nk-lang-menu" role="listbox">
+                  {LANGUAGES.map((lang) => (
                     <button
-                      className="primary-btn"
-                      onClick={() => setShowLangDropdown(!showLangDropdown)}
-                      aria-expanded={showLangDropdown}
+                      key={lang.code}
+                      type="button"
+                      role="option"
+                      aria-selected={locale === lang.code}
+                      className={`nk-lang-option ${locale === lang.code ? 'is-current' : ''}`}
+                      onClick={() => changeLanguage(lang.code)}
                     >
-                      {t('language')}
+                      <span>{lang.label}</span>
+                      {locale === lang.code && <Icon name="check-circle" size={14} />}
                     </button>
-                    {showLangDropdown && (
-                      <ul className="dropdown-menu" style={{
-                        position: 'absolute',
-                        top: '100%',
-                        right: 0,
-                        background: '#fff',
-                        boxShadow: '0 2px 5px rgba(0,0,0,0.1)',
-                        listStyle: 'none',
-                        padding: '0.5rem 0',
-                        margin: 0,
-                        zIndex: 1000,
-                        minWidth: '120px',
-                        display: 'block'
-                      }}>
-                        <li style={{ padding: '0.25rem 1rem', cursor: 'pointer' }} onClick={() => changeLanguage('en')}>
-                          English
-                        </li>
-                        <li style={{ padding: '0.25rem 1rem', cursor: 'pointer' }} onClick={() => changeLanguage('ps')}>
-                          پښتو
-                        </li>
-                        <li style={{ padding: '0.25rem 1rem', cursor: 'pointer' }} onClick={() => changeLanguage('fa')}>
-                          دری
-                        </li>
-                      </ul>
-                    )}
-                  </div>
-                  <a href={`/admin/${adminLocale}/login`} className="primary-btn">{t('login')}</a>
+                  ))}
                 </div>
-              </div>
+              )}
             </div>
+
+            <a href={`/admin/${adminLocale}/login`} className="nk-btn nk-btn-outline" style={{ padding: '9px 18px', fontSize: 13 }}>
+              <span>{t('login')}</span>
+              <Icon name="arrow-right" size={14} />
+            </a>
           </div>
-          <div className="canvas__open">
-            <span className="fa fa-bars"></span>
-          </div>
+
+          <button
+            type="button"
+            className="nk-menu-toggle"
+            onClick={() => setMobileOpen(true)}
+            aria-label={t('menu') || 'Menu'}
+            aria-expanded={mobileOpen}
+          >
+            <span>{t('menu') || 'Menu'}</span>
+            <Icon name="menu" size={16} />
+          </button>
         </div>
       </header>
-      {/* Header Section End */}
+
+      {/* Frosted Mobile Drawer */}
+      <div
+        className={`nk-drawer-backdrop ${mobileOpen ? 'is-open' : ''}`}
+        onClick={() => setMobileOpen(false)}
+        aria-hidden="true"
+      />
+      <aside className={`nk-drawer ${mobileOpen ? 'is-open' : ''}`} aria-label="Mobile menu">
+        <div className="nk-drawer-head">
+          <Link href={`/${locale}`} className="nk-brand" dir="ltr" onClick={() => setMobileOpen(false)}>
+            <img src="/img/NiazaiKhapalwak.jpeg" alt="Niazi Khpalwak Motors" className="nk-brand-logo" />
+            <span className="nk-brand-text">
+              <span className="nk-brand-name">niazi khpalwak.</span>
+              <span className="nk-brand-sub">Motors</span>
+            </span>
+          </Link>
+          <button
+            type="button"
+            className="nk-modal-close"
+            onClick={() => setMobileOpen(false)}
+            aria-label="Close menu"
+          >
+            <Icon name="x" size={18} />
+          </button>
+        </div>
+
+        <nav className="nk-drawer-nav">
+          {navItems.map((item) => {
+            const active = isSpa ? activeSection === item.id : currentPath === item.path;
+            return (
+              <Link
+                key={item.id}
+                href={item.href}
+                className={`nk-nav-link ${active ? 'is-active' : ''}`}
+                onClick={(e) => handleNavClick(e, item)}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div>
+          <div style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--muted)', marginBottom: 8 }}>
+            {t('language')}
+          </div>
+          <div className="nk-drawer-langs">
+            {LANGUAGES.map((lang) => (
+              <button
+                key={lang.code}
+                type="button"
+                className={locale === lang.code ? 'is-current' : ''}
+                onClick={() => changeLanguage(lang.code)}
+              >
+                {lang.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <a href={`/admin/${adminLocale}/login`} className="nk-btn nk-btn-primary" style={{ width: '100%' }}>
+          <Icon name="user" size={15} />
+          <span>{t('login')}</span>
+        </a>
+
+        <div className="nk-drawer-meta">
+          <div className="nk-drawer-meta-row">
+            <Icon name="clock" size={15} />
+            <span>{weekdayHours}</span>
+          </div>
+          <a className="nk-drawer-meta-row" href={`tel:${phone}`} dir="ltr">
+            <Icon name="phone" size={15} />
+            <span>{phone}</span>
+          </a>
+          <a className="nk-drawer-meta-row" href={`mailto:${email}`}>
+            <Icon name="mail" size={15} />
+            <span>{email}</span>
+          </a>
+        </div>
+      </aside>
     </>
   );
 }

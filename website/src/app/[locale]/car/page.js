@@ -1,487 +1,463 @@
 'use client';
 
-import { useState, useMemo, useEffect, useRef } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { useParams, useSearchParams, useRouter } from 'next/navigation';
-import { Swiper, SwiperSlide } from 'swiper/react';
-import { Navigation, Pagination } from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import { formatCurrency } from '@/utils/currency';
-import { publicAssetUrl } from '@/utils/publicAssetUrl';
+import { Icon } from '@/components/Icons';
+import { VehicleCard, VehicleCardSkeleton } from '@/components/VehicleCard';
+import { fetchCached, getCachedSync } from '@/lib/clientCache';
 
-const getImageUrl = (path) => publicAssetUrl(path, '/img/cars/car-1.jpg');
+const EMPTY_FILTERS = {
+  brand: '',
+  model: '',
+  bodyStyle: '',
+  year: '',
+  transmission: '',
+  mileage: '',
+  fuelType: '',
+  steering: '',
+  color: '',
+  minPrice: '',
+  maxPrice: '',
+};
 
 export default function CarPage() {
   const { t } = useTranslation('common');
-  const { locale } = useParams();
+  const params = useParams();
+  const locale = params?.locale || 'en';
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  // Refs for nice‑select removal (no longer needed, but kept for potential future)
-  const filterSidebarRef = useRef(null);
-  const rightColumnRef = useRef(null);
+  const cachedVehicles = getCachedSync('/api/vehicles');
+  const [vehicles, setVehicles] = useState(() => cachedVehicles?.vehicles || []);
+  const [loading, setLoading] = useState(!cachedVehicles);
 
-  // Data state
-  const [vehicles, setVehicles] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  // Filter state
-  const [draftFilters, setDraftFilters] = useState({
-    brand: '',
-    model: '',
-    bodyStyle: '',
-    year: '',
-    transmission: '',
-    mileage: '',
-    fuelType: '',
-    steering: '',
-    color: '',
-    minPrice: '',
-    maxPrice: '',
-  });
-  const [appliedFilters, setAppliedFilters] = useState(draftFilters);
+  const [draftFilters, setDraftFilters] = useState(EMPTY_FILTERS);
+  const [appliedFilters, setAppliedFilters] = useState(EMPTY_FILTERS);
   const [searchTerm, setSearchTerm] = useState('');
   const [itemsPerPage, setItemsPerPage] = useState(9);
   const [sortBy, setSortBy] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
+  const [showMobileFilters, setShowMobileFilters] = useState(false);
 
-  // Read filters from URL on initial load
   useEffect(() => {
-    const q = searchParams.get('q');
-    const brand = searchParams.get('brand');
-    const model = searchParams.get('model');
-    const bodyStyle = searchParams.get('bodyStyle');
-    const year = searchParams.get('year');
-    const transmission = searchParams.get('transmission');
-    const mileage = searchParams.get('mileage');
-    const fuelType = searchParams.get('fuelType');
-    const steering = searchParams.get('steering');
-    const color = searchParams.get('color');
-    const minPrice = searchParams.get('minPrice');
-    const maxPrice = searchParams.get('maxPrice');
-
-    const initialFilters = {
-      brand: brand || '',
-      model: model || '',
-      bodyStyle: bodyStyle || '',
-      year: year || '',
-      transmission: transmission || '',
-      mileage: mileage || '',
-      fuelType: fuelType || '',
-      steering: steering || '',
-      color: color || '',
-      minPrice: minPrice || '',
-      maxPrice: maxPrice || '',
+    const initial = {
+      brand: searchParams.get('brand') || '',
+      model: searchParams.get('model') || '',
+      bodyStyle: searchParams.get('bodyStyle') || '',
+      year: searchParams.get('year') || '',
+      transmission: searchParams.get('transmission') || '',
+      mileage: searchParams.get('mileage') || '',
+      fuelType: searchParams.get('fuelType') || '',
+      steering: searchParams.get('steering') || '',
+      color: searchParams.get('color') || '',
+      minPrice: searchParams.get('minPrice') || '',
+      maxPrice: searchParams.get('maxPrice') || '',
     };
-
-    setDraftFilters(initialFilters);
-    setAppliedFilters(initialFilters);
-    if (q) setSearchTerm(q);
+    setDraftFilters(initial);
+    setAppliedFilters(initial);
+    setSearchTerm(searchParams.get('q') || '');
+    setCurrentPage(1);
   }, [searchParams]);
 
-  // Fetch vehicles
   useEffect(() => {
-    fetch('/api/vehicles')
-      .then(res => res.json())
-      .then(data => {
-        setVehicles(data.vehicles || []);
+    let active = true;
+    fetchCached('/api/vehicles', 60_000)
+      .then((data) => {
+        if (!active) return;
+        setVehicles(data?.vehicles || []);
         setLoading(false);
       })
-      .catch(err => {
-        console.error('Failed to fetch vehicles', err);
-        setLoading(false);
+      .catch(() => {
+        if (active) setLoading(false);
       });
+    return () => {
+      active = false;
+    };
   }, []);
 
-  // Helper: get unique values for dropdowns
   const getUniqueValues = (key) => {
-    const values = vehicles.map(v => v[key]).filter(Boolean);
+    const values = vehicles.map((v) => v[key]).filter(Boolean);
     return [...new Set(values)].sort();
   };
 
-  // Filtered models based on selected brand
   const filteredModels = useMemo(() => {
     if (!draftFilters.brand) return getUniqueValues('model');
-    return [...new Set(
-      vehicles.filter(v => v.manufacturer === draftFilters.brand).map(v => v.model)
-    )];
+    return [
+      ...new Set(
+        vehicles
+          .filter((v) => v.manufacturer === draftFilters.brand)
+          .map((v) => v.model)
+          .filter(Boolean)
+      ),
+    ].sort();
   }, [draftFilters.brand, vehicles]);
 
-  // Filter logic
   const filteredVehicles = useMemo(() => {
-    return vehicles.filter(v => {
-      const searchLower = searchTerm.toLowerCase();
-      const matchesSearch = !searchTerm ||
+    const searchLower = searchTerm.trim().toLowerCase();
+    return vehicles.filter((v) => {
+      const matchesSearch =
+        !searchLower ||
         v.manufacturer?.toLowerCase().includes(searchLower) ||
         v.model?.toLowerCase().includes(searchLower) ||
-        v.category?.toLowerCase().includes(searchLower);
+        v.category?.toLowerCase().includes(searchLower) ||
+        String(v.year || '').includes(searchLower);
 
       const matchesBrand = !appliedFilters.brand || v.manufacturer === appliedFilters.brand;
       const matchesModel = !appliedFilters.model || v.model === appliedFilters.model;
       const matchesBodyStyle = !appliedFilters.bodyStyle || v.category === appliedFilters.bodyStyle;
-      const matchesYear = !appliedFilters.year || v.year === Number(appliedFilters.year);
+      const matchesYear = !appliedFilters.year || Number(v.year) === Number(appliedFilters.year);
       const matchesTransmission = !appliedFilters.transmission || v.transmission === appliedFilters.transmission;
       const matchesFuelType = !appliedFilters.fuelType || v.fuelType === appliedFilters.fuelType;
       const matchesSteering = !appliedFilters.steering || v.steering === appliedFilters.steering;
       const matchesColor = !appliedFilters.color || v.color === appliedFilters.color;
 
       const mileageVal = appliedFilters.mileage ? Number(appliedFilters.mileage) : null;
-      const matchesMileage = mileageVal === null || (v.mileage && v.mileage <= mileageVal);
+      const matchesMileage = mileageVal === null || (v.mileage != null && Number(v.mileage) <= mileageVal);
 
       const minPrice = appliedFilters.minPrice ? Number(appliedFilters.minPrice) : null;
       const maxPrice = appliedFilters.maxPrice ? Number(appliedFilters.maxPrice) : null;
-      const matchesMinPrice = minPrice === null || (v.sellingPrice && v.sellingPrice >= minPrice);
-      const matchesMaxPrice = maxPrice === null || (v.sellingPrice && v.sellingPrice <= maxPrice);
+      const matchesMinPrice = minPrice === null || (v.sellingPrice != null && Number(v.sellingPrice) >= minPrice);
+      const matchesMaxPrice = maxPrice === null || (v.sellingPrice != null && Number(v.sellingPrice) <= maxPrice);
 
-      return matchesSearch &&
-        matchesBrand && matchesModel && matchesBodyStyle &&
-        matchesYear && matchesTransmission && matchesFuelType &&
-        matchesSteering && matchesColor && matchesMileage &&
-        matchesMinPrice && matchesMaxPrice;
+      return (
+        matchesSearch &&
+        matchesBrand &&
+        matchesModel &&
+        matchesBodyStyle &&
+        matchesYear &&
+        matchesTransmission &&
+        matchesFuelType &&
+        matchesSteering &&
+        matchesColor &&
+        matchesMileage &&
+        matchesMinPrice &&
+        matchesMaxPrice
+      );
     });
   }, [vehicles, searchTerm, appliedFilters]);
 
-  // Sorting
   const sortedVehicles = useMemo(() => {
     const sorted = [...filteredVehicles];
     if (sortBy === 'price-low-to-high') {
-      sorted.sort((a, b) => (a.sellingPrice || 0) - (b.sellingPrice || 0));
+      sorted.sort((a, b) => (Number(a.sellingPrice) || 0) - (Number(b.sellingPrice) || 0));
     } else if (sortBy === 'price-high-to-low') {
-      sorted.sort((a, b) => (b.sellingPrice || 0) - (a.sellingPrice || 0));
+      sorted.sort((a, b) => (Number(b.sellingPrice) || 0) - (Number(a.sellingPrice) || 0));
     }
     return sorted;
   }, [filteredVehicles, sortBy]);
 
-  // Pagination
   const totalPages = Math.ceil(sortedVehicles.length / itemsPerPage);
   const paginatedVehicles = useMemo(() => {
     const start = (currentPage - 1) * itemsPerPage;
     return sortedVehicles.slice(start, start + itemsPerPage);
   }, [sortedVehicles, currentPage, itemsPerPage]);
 
-  // Handlers
   const handleDraftChange = (e) => {
     const { name, value } = e.target;
-    setDraftFilters(prev => {
-      if (name === 'brand') {
-        return { ...prev, brand: value, model: '' };
-      }
-      return { ...prev, [name]: value };
-    });
-  };
-
-  const handleSearchChange = (e) => {
-    setSearchTerm(e.target.value);
-    setCurrentPage(1);
-  };
-
-  const handleItemsPerPageChange = (e) => {
-    setItemsPerPage(Number(e.target.value));
-    setCurrentPage(1);
-  };
-
-  const handleSortChange = (e) => {
-    setSortBy(e.target.value);
-    setCurrentPage(1);
+    setDraftFilters((prev) => (name === 'brand' ? { ...prev, brand: value, model: '' } : { ...prev, [name]: value }));
   };
 
   const applyFilters = () => {
     setAppliedFilters(draftFilters);
     setCurrentPage(1);
-    // Optionally update URL to reflect the applied filters (could be done, but not required)
+    setShowMobileFilters(false);
+  };
+
+  const removeSingleFilter = (key) => {
+    const next = { ...appliedFilters, [key]: '' };
+    if (key === 'brand') next.model = '';
+    setDraftFilters(next);
+    setAppliedFilters(next);
+    setCurrentPage(1);
   };
 
   const resetFilters = () => {
-    const empty = {
-      brand: '',
-      model: '',
-      bodyStyle: '',
-      year: '',
-      transmission: '',
-      mileage: '',
-      fuelType: '',
-      steering: '',
-      color: '',
-      minPrice: '',
-      maxPrice: '',
-    };
-    setDraftFilters(empty);
-    setAppliedFilters(empty);
+    setDraftFilters(EMPTY_FILTERS);
+    setAppliedFilters(EMPTY_FILTERS);
     setSearchTerm('');
     setCurrentPage(1);
-    // Clear URL query parameters
     router.push(`/${locale}/car`);
   };
 
-  if (loading) {
-    return (
-      <>
-        <Header />
-        <div className="text-center py-5"><h3>{t('loading_cars') || 'Loading vehicles...'}</h3></div>
-        <Footer />
-      </>
-    );
-  }
+  const activeFilterEntries = Object.entries(appliedFilters).filter(([, val]) => Boolean(val));
 
   return (
     <>
       <Header />
 
-      {/* Breadcrumb */}
-      <div className="breadcrumb-option" style={{ backgroundImage: 'url(/img/breadcrumb-bg.jpg)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
-        <div className="container">
-          <div className="row">
-            <div className="col-lg-12 text-center">
-              <div className="breadcrumb__text">
-                <h2>{t('car_listing') || 'Car Listing'}</h2>
-                <div className="breadcrumb__links">
-                  <Link href={`/${locale}`}><i className="fa fa-home"></i> {t('home')}</Link>
-                  <span>{t('car_listing') || 'Car Listing'}</span>
-                </div>
-              </div>
-            </div>
-          </div>
+      {/* Page Banner */}
+      <section className="nk-page-banner">
+        <div className="nk-container nk-page-banner-inner">
+          <h1>{t('car_listing') || 'Car Listing'}</h1>
+          <nav className="nk-breadcrumb" aria-label="Breadcrumb">
+            <Link href={`/${locale}`}>
+              <Icon name="home" size={14} /> {t('home')}
+            </Link>
+            <span>/</span>
+            <span className="nk-breadcrumb-current">{t('car_listing') || 'Car Listing'}</span>
+          </nav>
         </div>
-      </div>
+      </section>
 
-      {/* Car Section */}
-      <section className="car spad">
-        <div className="container">
-          <div className="row">
-            {/* Sidebar Filters */}
-            <div className="col-lg-3" ref={filterSidebarRef}>
-              <div className="car__sidebar">
-                <div className="car__search">
-                  <h5>{t('car_search') || 'Car Search'}</h5>
-                  <form onSubmit={(e) => e.preventDefault()}>
+      <main className="nk-section">
+        <div className="nk-container">
+          {/* Mobile Filter Toggle */}
+          <div className="nk-mobile-filter-bar">
+            <button
+              type="button"
+              className="nk-btn nk-btn-primary"
+              onClick={() => setShowMobileFilters((prev) => !prev)}
+            >
+              <Icon name="sliders" size={16} />
+              <span>{t('car_filter') || 'Car Filter'}</span>
+              {activeFilterEntries.length > 0 && (
+                <span style={{ color: 'var(--gold)' }}>({activeFilterEntries.length})</span>
+              )}
+            </button>
+            <span style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--muted)' }}>
+              {sortedVehicles.length} {t('cars')}
+            </span>
+          </div>
+
+          <div className="nk-inventory-layout">
+            {/* Sidebar */}
+            <aside className={`nk-filter-card ${showMobileFilters ? '' : 'is-collapsed-mobile'}`}>
+              <div>
+                <div className="nk-filter-heading" style={{ marginBottom: 10 }}>
+                  <span>{t('car_search') || 'Car Search'}</span>
+                </div>
+                <div className="nk-search-box">
+                  <input
+                    className="nk-input"
+                    type="text"
+                    placeholder={t('search_placeholder') || 'Search brand, model, year...'}
+                    value={searchTerm}
+                    onChange={(e) => {
+                      setSearchTerm(e.target.value);
+                      setCurrentPage(1);
+                    }}
+                  />
+                  <span className="nk-search-box-icon">
+                    <Icon name="search" size={16} />
+                  </span>
+                </div>
+              </div>
+
+              <div>
+                <div className="nk-filter-heading" style={{ marginBottom: 12 }}>
+                  <span>{t('car_filter') || 'Car Filter'}</span>
+                </div>
+                <div className="nk-filter-fields">
+                  <select className="nk-select" name="brand" value={draftFilters.brand} onChange={handleDraftChange}>
+                    <option value="">{t('brand') || 'Select Brand'}</option>
+                    {getUniqueValues('manufacturer').map((b) => (
+                      <option key={b} value={b}>{b}</option>
+                    ))}
+                  </select>
+
+                  <select className="nk-select" name="model" value={draftFilters.model} onChange={handleDraftChange}>
+                    <option value="">{t('model') || 'Select Model'}</option>
+                    {filteredModels.map((m) => (
+                      <option key={m} value={m}>{m}</option>
+                    ))}
+                  </select>
+
+                  <select className="nk-select" name="bodyStyle" value={draftFilters.bodyStyle} onChange={handleDraftChange}>
+                    <option value="">{t('body_style') || 'Body Style'}</option>
+                    {getUniqueValues('category').map((bs) => (
+                      <option key={bs} value={bs}>{bs}</option>
+                    ))}
+                  </select>
+
+                  <select className="nk-select" name="year" value={draftFilters.year} onChange={handleDraftChange}>
+                    <option value="">{t('year') || 'Year'}</option>
+                    {getUniqueValues('year').map((y) => (
+                      <option key={y} value={y}>{y}</option>
+                    ))}
+                  </select>
+
+                  <select className="nk-select" name="transmission" value={draftFilters.transmission} onChange={handleDraftChange}>
+                    <option value="">{t('transmission') || 'Transmission'}</option>
+                    {getUniqueValues('transmission').map((tr) => (
+                      <option key={tr} value={tr}>{tr}</option>
+                    ))}
+                  </select>
+
+                  <select className="nk-select" name="mileage" value={draftFilters.mileage} onChange={handleDraftChange}>
+                    <option value="">{t('mileage') || 'Mileage (up to)'}</option>
+                    <option value="10000">10,000 km</option>
+                    <option value="30000">30,000 km</option>
+                    <option value="70000">70,000 km</option>
+                    <option value="150000">150,000 km</option>
+                    <option value="200000">200,000 km</option>
+                  </select>
+
+                  <select className="nk-select" name="fuelType" value={draftFilters.fuelType} onChange={handleDraftChange}>
+                    <option value="">{t('fuel_type') || 'Fuel Type'}</option>
+                    {getUniqueValues('fuelType').map((f) => (
+                      <option key={f} value={f}>{f}</option>
+                    ))}
+                  </select>
+
+                  <select className="nk-select" name="steering" value={draftFilters.steering} onChange={handleDraftChange}>
+                    <option value="">{t('steering') || 'Steering'}</option>
+                    {getUniqueValues('steering').map((s) => (
+                      <option key={s} value={s}>{s}</option>
+                    ))}
+                  </select>
+
+                  <select className="nk-select" name="color" value={draftFilters.color} onChange={handleDraftChange}>
+                    <option value="">{t('colors') || 'Colors'}</option>
+                    {getUniqueValues('color').map((c) => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
+                  </select>
+
+                  <div className="nk-price-row">
                     <input
-                      type="text"
-                      placeholder={t('search_placeholder') || "name, year, model..."}
-                      value={searchTerm}
-                      onChange={handleSearchChange}
+                      className="nk-input"
+                      type="number"
+                      name="minPrice"
+                      placeholder={t('min_price') || 'Min'}
+                      value={draftFilters.minPrice}
+                      onChange={handleDraftChange}
                     />
-                    <button type="submit"><i className="fa fa-search"></i></button>
-                  </form>
-                </div>
-                <div className="car__filter">
-                  <h5>{t('car_filter') || 'Car Filter'}</h5>
-                  <form onSubmit={(e) => e.preventDefault()}>
-                    {/* Brand */}
-                    <select name="brand" value={draftFilters.brand} onChange={handleDraftChange}>
-                      <option value="">{t('brand') || 'Select Brand'}</option>
-                      {getUniqueValues('manufacturer').map(b => (
-                        <option key={b} value={b}>{b}</option>
-                      ))}
-                    </select>
-                    {/* Model */}
-                    <select name="model" value={draftFilters.model} onChange={handleDraftChange}>
-                      <option value="">{t('model') || 'Select Model'}</option>
-                      {filteredModels.map(model => (
-                        <option key={model} value={model}>{model}</option>
-                      ))}
-                    </select>
-                    {/* Body Style (category) */}
-                    <select name="bodyStyle" value={draftFilters.bodyStyle} onChange={handleDraftChange}>
-                      <option value="">{t('body_style') || 'Body Style'}</option>
-                      {getUniqueValues('category').map(bs => (
-                        <option key={bs} value={bs}>{bs}</option>
-                      ))}
-                    </select>
-                    {/* Year */}
-                    <select name="year" value={draftFilters.year} onChange={handleDraftChange}>
-                      <option value="">{t('year') || 'Year'}</option>
-                      {getUniqueValues('year').map(y => (
-                        <option key={y} value={y}>{y}</option>
-                      ))}
-                    </select>
-                    {/* Transmission */}
-                    <select name="transmission" value={draftFilters.transmission} onChange={handleDraftChange}>
-                      <option value="">{t('transmission') || 'Transmission'}</option>
-                      {getUniqueValues('transmission').map(t => (
-                        <option key={t} value={t}>{t}</option>
-                      ))}
-                    </select>
-                    {/* Mileage */}
-                    <select name="mileage" value={draftFilters.mileage} onChange={handleDraftChange}>
-                      <option value="">{t('mileage') || 'Mileage (up to)'}</option>
-                      <option value="10000">10,000 km</option>
-                      <option value="20000">30,000 km</option>
-                      <option value="30000">70,000 km</option>
-                      <option value="40000">150,000 km</option>
-                      <option value="50000">200,000 km</option>
-                    </select>
-                    {/* Fuel Type */}
-                    <select name="fuelType" value={draftFilters.fuelType} onChange={handleDraftChange}>
-                      <option value="">{t('fuel_type') || 'Fuel Type'}</option>
-                      {getUniqueValues('fuelType').map(f => (
-                        <option key={f} value={f}>{f}</option>
-                      ))}
-                    </select>
-                    {/* Steering */}
-                    <select name="steering" value={draftFilters.steering} onChange={handleDraftChange}>
-                      <option value="">{t('steering') || 'Steering'}</option>
-                      {getUniqueValues('steering').map(s => (
-                        <option key={s} value={s}>{s}</option>
-                      ))}
-                    </select>
-                    {/* Colors */}
-                    <select name="color" value={draftFilters.color} onChange={handleDraftChange}>
-                      <option value="">{t('colors') || 'Colors'}</option>
-                      {getUniqueValues('color').map(c => (
-                        <option key={c} value={c}>{c}</option>
-                      ))}
-                    </select>
-                    {/* Price Range */}
-                    <div className="filter-price">
-                      <p>{t('price') || 'Price'}:</p>
-                      <div className="row">
-                        <div className="col-6">
-                          <input
-                            type="number"
-                            name="minPrice"
-                            placeholder={t('min_price') || 'Min'}
-                            value={draftFilters.minPrice}
-                            onChange={handleDraftChange}
-                            className="form-control"
-                            style={{ marginBottom: '5px' }}
-                          />
-                        </div>
-                        <div className="col-6">
-                          <input
-                            type="number"
-                            name="maxPrice"
-                            placeholder={t('max_price') || 'Max'}
-                            value={draftFilters.maxPrice}
-                            onChange={handleDraftChange}
-                            className="form-control"
-                            style={{ marginBottom: '5px' }}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                    {/* Filter Buttons */}
-                    <div className="car__filter__btn">
-                      <button type="button" className="site-btn" onClick={applyFilters} style={{ marginBottom: '10px' }}>{t('apply_filter') || 'Apply Filter'}</button>
-                      <button type="button" className="site-btn" onClick={resetFilters}>{t('reset_filter') || 'Reset Filter'}</button>
-                    </div>
-                  </form>
-                </div>
-              </div>
-            </div>
-
-            {/* Main Content */}
-            <div className="col-lg-9" ref={rightColumnRef}>
-              <div className="car__filter__option">
-                <div className="row">
-                  <div className="col-lg-6 col-md-6">
-                    <div className="car__filter__option__item">
-                      <h6>{t('show_on_page') || 'Show On Page'}</h6>
-                      <select value={itemsPerPage} onChange={handleItemsPerPageChange}>
-                        <option value="9">9 {t('cars') || 'Cars'}</option>
-                        <option value="15">15 {t('cars') || 'Cars'}</option>
-                        <option value="20">21 {t('cars') || 'Cars'}</option>
-                      </select>
-                    </div>
-                  </div>
-                  <div className="col-lg-6 col-md-6">
-                    <div className="car__filter__option__item car__filter__option__item--right">
-                      <h6>{t('sort_by') || 'Sort By'}</h6>
-                      <select value={sortBy} onChange={handleSortChange}>
-                        <option value="">{t('default') || 'Default'}</option>
-                        <option value="price-low-to-high">{t('price_low_to_high') || 'Price: Low to High'}</option>
-                        <option value="price-high-to-low">{t('price_high_to_low') || 'Price: High to Low'}</option>
-                      </select>
-                    </div>
+                    <input
+                      className="nk-input"
+                      type="number"
+                      name="maxPrice"
+                      placeholder={t('max_price') || 'Max'}
+                      value={draftFilters.maxPrice}
+                      onChange={handleDraftChange}
+                    />
                   </div>
                 </div>
               </div>
 
-              {/* Car Grid */}
-              <div className="row">
-                {paginatedVehicles.length > 0 ? (
-                  paginatedVehicles.map(vehicle => {
-                    const title = `${vehicle.manufacturer} ${vehicle.model} ${vehicle.year}`;
-                    const images = vehicle.allImages || [];
-                    return (
-                      <div key={vehicle.id} className="col-lg-4 col-md-4">
-                        <div className="car__item">
-                          <div className="car__item__pic__slider">
-                            <Swiper
-                              key={vehicle.id}
-                              modules={[Navigation, Pagination]}
-                              spaceBetween={0}
-                              slidesPerView={1}
-                              navigation
-                              pagination={{ clickable: true }}
-                              loop={images.length > 1}
-                              className="car-swiper"
-                            >
-                              {images.length > 0 ? (
-                                images.map((imgPath, idx) => (
-                                  <SwiperSlide key={idx}>
-                                    <img src={getImageUrl(imgPath)} alt="" />
-                                  </SwiperSlide>
-                                ))
-                              ) : (
-                                <SwiperSlide>
-                                  <img src="/img/cars/car-1.jpg" alt="" />
-                                </SwiperSlide>
-                              )}
-                            </Swiper>
-                          </div>
-                          <div className="car__item__text">
-                            <div className="car__item__text__inner">
-                              <div className="label-date">{vehicle.year}</div>
-                              <h5><Link href={`/${locale}/carDetails?id=${vehicle.id}`}>{title}</Link></h5>
-                              <ul>
-                                <li><span>{vehicle.mileage?.toLocaleString() || 'N/A'}</span> km</li>
-                                <li>{vehicle.transmission || 'N/A'}</li>
-                                <li><span>{vehicle.engineType || 'N/A'}</span> cc</li>
-                              </ul>
-                            </div>
-                            <div className="car__item__price" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%' }}>
-                              <span className="car-option">
-                                {(() => {
-                                  return vehicle.sellingPrice
-                                    ? formatCurrency(vehicle.sellingPrice, vehicle.sellingPriceCurrency || vehicle.baseCurrency)
-                                    : 'N/A';
-                                })()}
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })
-                ) : (
-                  <div className="col-12 text-center py-5"><h4>{t('no_cars_match') || 'No cars match your criteria.'}</h4></div>
-                )}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <button type="button" className="nk-btn nk-btn-primary" style={{ width: '100%' }} onClick={applyFilters}>
+                  {t('apply_filter') || 'Apply Filter'}
+                </button>
+                <button type="button" className="nk-btn nk-btn-ghost" style={{ width: '100%' }} onClick={resetFilters}>
+                  {t('reset_filter') || 'Reset Filter'}
+                </button>
+              </div>
+            </aside>
+
+            {/* Listing Results */}
+            <div>
+              <div className="nk-toolbar">
+                <div className="nk-toolbar-group">
+                  <span style={{ fontSize: 14.5, fontWeight: 800, color: 'var(--ink)' }}>
+                    {loading ? t('loading_cars') : `${sortedVehicles.length} ${t('cars')}`}
+                  </span>
+                </div>
+
+                <div className="nk-toolbar-group">
+                  <span className="nk-toolbar-label">{t('show_on_page') || 'Show'}</span>
+                  <select
+                    className="nk-select"
+                    value={itemsPerPage}
+                    onChange={(e) => {
+                      setItemsPerPage(Number(e.target.value));
+                      setCurrentPage(1);
+                    }}
+                  >
+                    <option value={9}>9</option>
+                    <option value={15}>15</option>
+                    <option value={21}>21</option>
+                  </select>
+
+                  <span className="nk-toolbar-label">{t('sort_by') || 'Sort'}</span>
+                  <select
+                    className="nk-select"
+                    value={sortBy}
+                    onChange={(e) => {
+                      setSortBy(e.target.value);
+                      setCurrentPage(1);
+                    }}
+                  >
+                    <option value="">{t('default') || 'Default'}</option>
+                    <option value="price-low-to-high">{t('price_low_to_high') || 'Price: Low to High'}</option>
+                    <option value="price-high-to-low">{t('price_high_to_low') || 'Price: High to Low'}</option>
+                  </select>
+                </div>
               </div>
 
-              {/* Pagination */}
-              {totalPages > 1 && (
-                <div className="pagination__option">
-                  {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
-                    <a
-                      key={page}
-                      href="#"
-                      onClick={(e) => { e.preventDefault(); setCurrentPage(page); }}
-                      className={currentPage === page ? 'active' : ''}
-                    >
-                      {page}
-                    </a>
+              {activeFilterEntries.length > 0 && (
+                <div className="nk-active-chips">
+                  {activeFilterEntries.map(([key, val]) => (
+                    <span key={key} className="nk-chip">
+                      <span>{val}</span>
+                      <button
+                        type="button"
+                        aria-label={`Remove ${key}`}
+                        onClick={() => removeSingleFilter(key)}
+                      >
+                        <Icon name="x" size={14} />
+                      </button>
+                    </span>
                   ))}
                 </div>
+              )}
+
+              {loading ? (
+                <div className="nk-car-grid-3">
+                  {Array.from({ length: 6 }).map((_, idx) => (
+                    <VehicleCardSkeleton key={idx} />
+                  ))}
+                </div>
+              ) : paginatedVehicles.length > 0 ? (
+                <div className="nk-car-grid-3">
+                  {paginatedVehicles.map((vehicle) => (
+                    <VehicleCard
+                      key={vehicle.id}
+                      vehicle={vehicle}
+                      locale={locale}
+                      badgeText={vehicle.year ? String(vehicle.year) : undefined}
+                      detailLabel={t('Detail')}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="nk-card" style={{ textAlign: 'center', padding: 52 }}>
+                  <h3 style={{ fontSize: 19, fontWeight: 800, marginBottom: 10 }}>
+                    {t('no_cars_match') || 'No cars match your criteria.'}
+                  </h3>
+                  <button type="button" className="nk-btn nk-btn-gold" onClick={resetFilters}>
+                    {t('reset_filter') || 'Reset Filter'}
+                  </button>
+                </div>
+              )}
+
+              {totalPages > 1 && (
+                <nav className="nk-pagination" aria-label="Pagination">
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                    <button
+                      key={page}
+                      type="button"
+                      className={`nk-page-btn ${currentPage === page ? 'is-active' : ''}`}
+                      onClick={() => {
+                        setCurrentPage(page);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                    >
+                      {page}
+                    </button>
+                  ))}
+                </nav>
               )}
             </div>
           </div>
         </div>
-      </section>
+      </main>
 
       <Footer />
     </>
