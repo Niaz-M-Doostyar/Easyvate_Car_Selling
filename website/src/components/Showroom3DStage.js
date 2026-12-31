@@ -629,7 +629,6 @@ export default function Showroom3DStage({ vehicles = [], carouselSlides = [], on
           alignItems: 'center',
           justifyContent: 'center',
           perspective: 1350,
-          transformStyle: 'preserve-3d',
           cursor: 'grab',
         }}
       >
@@ -748,7 +747,6 @@ export default function Showroom3DStage({ vehicles = [], carouselSlides = [], on
                   position: 'absolute',
                   width: 'min(420px, 84%)',
                   zIndex: tf.zIndex,
-                  transformStyle: 'preserve-3d',
                   cursor: 'pointer',
                   filter: isCenter ? 'none' : 'brightness(0.72) saturate(0.85)',
                 }}
@@ -897,7 +895,12 @@ export default function Showroom3DStage({ vehicles = [], carouselSlides = [], on
                       </div>
 
                       {isCenter && slide.vehicle && (
-                        <span
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (onSelectVehicle) onSelectVehicle(slide.vehicle);
+                          }}
                           style={{
                             display: 'inline-flex',
                             alignItems: 'center',
@@ -913,7 +916,7 @@ export default function Showroom3DStage({ vehicles = [], carouselSlides = [], on
                         >
                           <span>{detailLabel || '3D Inspect'}</span>
                           <ArrowRight size={12} className="vm-flip-rtl" />
-                        </span>
+                        </button>
                       )}
                     </div>
                   </div>
