@@ -1,5 +1,6 @@
 import { headers } from 'next/headers';
 import { Plus_Jakarta_Sans } from 'next/font/google';
+import localFont from 'next/font/local';
 import LenisProvider from '@/components/LenisProvider';
 import './globals.css';
 import './showroom.css';
@@ -9,6 +10,19 @@ const jakarta = Plus_Jakarta_Sans({
   weight: ['400', '500', '600', '700', '800'],
   display: 'swap',
   variable: '--font-jakarta',
+});
+
+const bahijTitr = localFont({
+  src: [
+    {
+      path: './fonts/BahijTitr-Bold.woff2',
+      weight: '100 900',
+      style: 'normal',
+    },
+  ],
+  display: 'swap',
+  variable: '--font-bahij-titr',
+  preload: false,
 });
 
 export const metadata = {
@@ -32,7 +46,7 @@ export default async function RootLayout({ children }) {
   const dir = locale === 'en' ? 'ltr' : 'rtl';
 
   return (
-    <html lang={locale} dir={dir} className={jakarta.variable}>
+    <html lang={locale} dir={dir} className={`${jakarta.variable} ${bahijTitr.variable}`}>
       <body className="vm-body">
         <LenisProvider>{children}</LenisProvider>
       </body>

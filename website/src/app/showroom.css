@@ -27,7 +27,35 @@
   --vm-shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.04);
   --vm-shadow-md: 0 12px 32px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
   --vm-shadow-lg: 0 24px 64px rgba(15, 23, 42, 0.14), 0 4px 12px rgba(15, 23, 42, 0.06);
-  --vm-font: var(--font-jakarta), -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, Arial, sans-serif;
+  --vm-font: var(--font-jakarta), var(--font-bahij-titr), -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, Arial, sans-serif;
+}
+
+/* Bahij Titr typography for Pashto (ps) and Dari (fa) */
+html[lang="ps"],
+html[lang="fa"],
+[dir="rtl"] {
+  --vm-font: var(--font-bahij-titr), var(--font-jakarta), -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, Arial, sans-serif;
+  font-synthesis-weight: none;
+}
+
+/* Prevent cursive Pashto/Dari letter separation and tighten vertical rhythm */
+[dir="rtl"] .vm-ticker-badge,
+[dir="rtl"] .vm-eyebrow,
+[dir="rtl"] .nk-eyebrow,
+[dir="rtl"] .vm-footer h5,
+[dir="rtl"] .vm-section-title,
+[dir="rtl"] .nk-section-title {
+  letter-spacing: 0;
+}
+
+[dir="rtl"] .vm-section-title,
+[dir="rtl"] .nk-section-title {
+  line-height: 1.32;
+}
+
+/* Keep the English brand lockup consistent across all locales */
+.vm-brand-text {
+  font-family: var(--font-jakarta), -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
 .vm-container {
