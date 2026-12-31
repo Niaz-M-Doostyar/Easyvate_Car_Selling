@@ -463,6 +463,7 @@ export default function HomePage() {
                   vehicles={fullPool}
                   carouselSlides={carouselSlides}
                   onSelectVehicle={setSelectedVehicle}
+                  onBrowseInventory={() => scrollToSection('inventory')}
                   locale={locale}
                   detailLabel={t('Detail')}
                 />

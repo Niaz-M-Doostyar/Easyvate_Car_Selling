@@ -32,7 +32,13 @@ const formatEngine = (engineType) => {
   return /^[0-9]+$/.test(s) ? `${s} cc` : s;
 };
 
-export default function Showroom3DStage({ vehicles = [], carouselSlides = [], onSelectVehicle, detailLabel }) {
+export default function Showroom3DStage({
+  vehicles = [],
+  carouselSlides = [],
+  onSelectVehicle,
+  onBrowseInventory,
+  detailLabel,
+}) {
   const canvasMountRef = useRef(null);
   const sceneRefs = useRef(null);
   const warpPulseRef = useRef(0);
@@ -46,50 +52,47 @@ export default function Showroom3DStage({ vehicles = [], carouselSlides = [], on
 
   const theme = THEMES[themeIdx];
 
-  // Real showroom cars with real photos (zero demo placeholders)
+  // Display ONLY the dedicated admin-managed slider images (carouselSlides)
   const slides = useMemo(() => {
-    const realCars = vehicles
-      .filter((v) => {
-        const imgs = v.images || v.allImages || (v.mainImage ? [v.mainImage] : []);
-        return imgs.length > 0;
-      })
-      .slice(0, 12)
-      .map((v) => {
-        const imgs = v.images || v.allImages || [v.mainImage];
-        const firstImg = typeof imgs[0] === 'string' ? imgs[0] : imgs[0]?.path;
-        return {
-          key: `veh-${v.id}`,
-          image: publicAssetUrl(firstImg, '/img/cars/car-1.jpg'),
-          title: `${v.manufacturer || ''} ${v.model || ''}`.trim(),
-          year: v.year,
-          priceText: v.sellingPrice
-            ? formatCurrency(v.sellingPrice, v.sellingPriceCurrency || v.baseCurrency)
-            : 'Contact',
-          mileage: v.mileage ? `${Number(v.mileage).toLocaleString()} km` : null,
-          transmission: v.transmission || null,
-          engine: formatEngine(v.engineType),
-          badge: v.category || v.status || 'Verified',
-          vehicle: v,
-        };
-      });
+    return (carouselSlides || []).map((s, idx) => {
+      const titleText = `${String(s.title || '').trim()} ${String(s.model || '').trim()}`.trim();
+      const rawPrice = parseFloat(s.price);
+      const priceText = !Number.isNaN(rawPrice) && rawPrice > 0
+        ? `${getCurrencySymbol(s.currency)}${Math.round(rawPrice).toLocaleString()}`
+        : '';
 
-    if (realCars.length > 0) return realCars;
+      // Try to match a live inventory vehicle for instant modal inspection if clicked
+      const titleLower = titleText.toLowerCase();
+      const matchedVehicle =
+        vehicles.find((v) => {
+          const vName = `${v.manufacturer || ''} ${v.model || ''}`.trim().toLowerCase();
+          return vName && (vName === titleLower || titleLower.includes(v.model?.toLowerCase() || '___'));
+        }) || null;
 
-    return carouselSlides.map((s, idx) => ({
-      key: `banner-${s.id || idx}`,
-      image: publicAssetUrl(s.image, '/img/hero-bg.jpg'),
-      title: `${s.title || ''} ${s.model || ''}`.trim(),
-      year: null,
-      priceText: s.price ? `${getCurrencySymbol(s.currency)}${parseInt(s.price, 10).toLocaleString()}` : '',
-      mileage: null,
-      transmission: null,
-      engine: null,
-      badge: 'Featured',
-      vehicle: null,
-    }));
-  }, [vehicles, carouselSlides]);
+      return {
+        key: `slider-${s.id || idx}`,
+        image: publicAssetUrl(s.image, '/img/hero-bg.jpg'),
+        title: String(s.title || '').trim(),
+        model: String(s.model || '').trim(),
+        fullTitle: titleText,
+        year: matchedVehicle?.year || null,
+        priceText,
+        mileage: matchedVehicle?.mileage ? `${Number(matchedVehicle.mileage).toLocaleString()} km` : null,
+        transmission: matchedVehicle?.transmission || null,
+        engine: formatEngine(matchedVehicle?.engineType),
+        badge: 'FEATURED SLIDER',
+        vehicle: matchedVehicle,
+      };
+    });
+  }, [carouselSlides, vehicles]);
 
   const total = slides.length;
+
+  useEffect(() => {
+    if (total > 0 && activeIdx >= total) {
+      setActiveIdx(0);
+    }
+  }, [total, activeIdx]);
 
   const goTo = useCallback(
     (nextIndex) => {
@@ -740,8 +743,13 @@ export default function Showroom3DStage({ vehicles = [], carouselSlides = [], on
                 onMouseMove={isCenter ? handleActivePodMove : undefined}
                 onMouseLeave={isCenter ? () => setPodTilt({ rx: 0, ry: 0, gx: 50, gy: 50, over: false }) : undefined}
                 onClick={() => {
-                  if (!isCenter) goTo(idx);
-                  else if (slide.vehicle && onSelectVehicle) onSelectVehicle(slide.vehicle);
+                  if (!isCenter) {
+                    goTo(idx);
+                  } else if (slide.vehicle && onSelectVehicle) {
+                    onSelectVehicle(slide.vehicle);
+                  } else if (onBrowseInventory) {
+                    onBrowseInventory();
+                  }
                 }}
                 style={{
                   position: 'absolute',
@@ -855,7 +863,8 @@ export default function Showroom3DStage({ vehicles = [], carouselSlides = [], on
                       >
                         <div style={{ maxWidth: '64%' }}>
                           <div style={{ fontSize: 17, fontWeight: 800, lineHeight: 1.2, textShadow: '0 2px 10px rgba(0,0,0,0.8)' }}>
-                            <bdi>{slide.title}</bdi> {slide.year || ''}
+                            <bdi>{slide.title}</bdi>{' '}
+                            {slide.model && <bdi style={{ color: '#cbd5e1' }}>{slide.model}</bdi>}
                           </div>
                         </div>
                         <strong style={{ fontSize: 19, fontWeight: 900, color: '#38bdf8', textShadow: '0 2px 12px rgba(0,0,0,0.85)' }} dir="ltr">
@@ -894,12 +903,13 @@ export default function Showroom3DStage({ vehicles = [], carouselSlides = [], on
                         )}
                       </div>
 
-                      {isCenter && slide.vehicle && (
+                      {isCenter && (
                         <button
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
-                            if (onSelectVehicle) onSelectVehicle(slide.vehicle);
+                            if (slide.vehicle && onSelectVehicle) onSelectVehicle(slide.vehicle);
+                            else if (onBrowseInventory) onBrowseInventory();
                           }}
                           style={{
                             display: 'inline-flex',
@@ -914,7 +924,7 @@ export default function Showroom3DStage({ vehicles = [], carouselSlides = [], on
                             flexShrink: 0,
                           }}
                         >
-                          <span>{detailLabel || '3D Inspect'}</span>
+                          <span>{detailLabel || 'View Details'}</span>
                           <ArrowRight size={12} className="vm-flip-rtl" />
                         </button>
                       )}
