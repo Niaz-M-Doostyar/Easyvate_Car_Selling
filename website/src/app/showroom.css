@@ -60,14 +60,14 @@ html[lang="fa"],
 
 [dir="rtl"] .vm-brand-name {
   letter-spacing: 0;
-  font-size: 18px;
-  line-height: 1.25;
+  font-size: 16.5px;
+  line-height: 1.2;
 }
 
 [dir="rtl"] .vm-brand-sub {
   letter-spacing: 0;
-  font-size: 12px;
-  margin-top: 1px;
+  font-size: 11px;
+  margin-top: 2px;
   text-transform: none;
 }
 

@@ -23,6 +23,12 @@ const bahijTitr = localFont({
   display: 'swap',
   variable: '--font-bahij-titr',
   preload: false,
+  declarations: [
+    { prop: 'size-adjust', value: '124%' },
+    { prop: 'ascent-override', value: '76%' },
+    { prop: 'descent-override', value: '42%' },
+    { prop: 'line-gap-override', value: '0%' },
+  ],
 });
 
 export const metadata = {
