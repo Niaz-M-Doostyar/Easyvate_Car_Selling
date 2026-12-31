@@ -645,6 +645,11 @@ html[lang="fa"],
   color: #ffffff;
 }
 
+.vm-badge-amber {
+  background: rgba(217, 119, 6, 0.92);
+  color: #ffffff;
+}
+
 .vm-ad-save-btn {
   position: absolute;
   top: 11px;

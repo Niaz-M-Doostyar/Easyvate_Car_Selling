@@ -38,6 +38,10 @@ const STRINGS = {
     followUs: 'Connect on Social',
     appBrandTitle: 'Niazi Khpalwak App',
     appBrandSub: 'Browse 3D Showroom on Mobile',
+    nonLicensedCars: 'Non-Licensed Cars',
+    licensedBadge: 'Licensed',
+    nonLicensedBadge: 'Non-Licensed',
+    licenseCategory: 'License Status',
   },
   ps: {
     liveAds: 'تازه اعلانونه',
@@ -77,6 +81,10 @@ const STRINGS = {
     followUs: 'ټولنیزې شبکې',
     appBrandTitle: 'د نیازي خپلواک اپلیکیشن',
     appBrandSub: 'په موبایل کې موټرونه وګورئ',
+    nonLicensedCars: 'بې اسناده موټران',
+    licensedBadge: 'اسناد دار',
+    nonLicensedBadge: 'بې اسناده',
+    licenseCategory: 'د اسنادو حالت',
   },
   fa: {
     liveAds: 'آگهی‌های تازه',
@@ -116,6 +124,10 @@ const STRINGS = {
     followUs: 'شبکه‌های اجتماعی',
     appBrandTitle: 'اپلیکیشن نیازی خپلواک',
     appBrandSub: 'نمایشگاه موتر در موبایل شما',
+    nonLicensedCars: 'موترهای بدون اسناد',
+    licensedBadge: 'اسناد دار',
+    nonLicensedBadge: 'بدون اسناد',
+    licenseCategory: 'وضعیت اسناد',
   },
 };
 

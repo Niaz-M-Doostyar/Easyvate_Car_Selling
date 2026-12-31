@@ -49,6 +49,7 @@ import { formatCurrency } from '@/utils/currency';
 import { publicAssetUrl } from '@/utils/publicAssetUrl';
 import { fetchCached, getCachedSync } from '@/lib/clientCache';
 import { getSpaText } from '@/lib/spaStrings';
+import { isVehicleLicensed, isVehicleNonLicensed } from '@/utils/vehicleLicense';
 import styles from './home.module.css';
 
 const Showroom3DStage = dynamic(() => import('@/components/Showroom3DStage'), {
@@ -236,11 +237,14 @@ export default function HomePage() {
     return [...map.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
   }, [fullPool]);
 
+  const licensedPool = useMemo(() => fullPool.filter(isVehicleLicensed), [fullPool]);
+  const nonLicensedPool = useMemo(() => fullPool.filter(isVehicleNonLicensed), [fullPool]);
+
   const categoryPool = useMemo(() => {
-    if (activeCategory === 'container') return cars.container || [];
-    if (activeCategory === 'licensed') return cars.licensed || [];
+    if (activeCategory === 'nonLicensed' || activeCategory === 'container') return nonLicensedPool;
+    if (activeCategory === 'licensed') return licensedPool;
     return fullPool;
-  }, [activeCategory, cars, fullPool]);
+  }, [activeCategory, licensedPool, nonLicensedPool, fullPool]);
 
   const getUnique = useCallback(
     (key) => [...new Set(fullPool.map((v) => v[key]).filter(Boolean))].sort(),
@@ -313,7 +317,7 @@ export default function HomePage() {
       title: t('container'),
       desc: t('containerDesc'),
       action: () => {
-        if ((cars.container?.length || 0) > 0) setActiveCategory('container');
+        if (nonLicensedPool.length > 0) setActiveCategory('nonLicensed');
         scrollToSection('inventory');
       },
     },
@@ -360,13 +364,17 @@ export default function HomePage() {
     return filtered.length > 0 ? filtered : testimonials.filter((r) => !(r.name === 'John' && r.title === 'Test'));
   }, [testimonials, ownerNames]);
 
-  // Dynamic category tabs (only show categories that have cars, plus All)
+  // Dynamic category tabs partitioned accurately from live DB vehicleLicense values
   const categoryTabs = useMemo(() => {
-    const list = [{ key: 'all', count: fullPool.length }];
-    if ((cars.container?.length || 0) > 0) list.push({ key: 'container', count: cars.container.length });
-    if ((cars.licensed?.length || 0) > 0) list.push({ key: 'licensed', count: cars.licensed.length });
+    const list = [{ key: 'all', label: t('all_cars'), count: fullPool.length }];
+    if (licensedPool.length > 0) {
+      list.push({ key: 'licensed', label: t('licensed_cars'), count: licensedPool.length });
+    }
+    if (nonLicensedPool.length > 0) {
+      list.push({ key: 'nonLicensed', label: ui.nonLicensedCars, count: nonLicensedPool.length });
+    }
     return list;
-  }, [fullPool.length, cars.container, cars.licensed]);
+  }, [fullPool.length, licensedPool.length, nonLicensedPool.length, t, ui.nonLicensedCars]);
 
   // Quick chips matched 1:1 to real database brands + price tiers
   const quickChips = useMemo(() => {
@@ -577,7 +585,7 @@ export default function HomePage() {
             <div className={styles.controlsShell} style={{ marginTop: 12 }}>
               <div className={styles.controlsTop}>
                 <div className={styles.segTabs} role="group" aria-label="Category">
-                  {categoryTabs.map(({ key, count }) => (
+                  {categoryTabs.map(({ key, label, count }) => (
                     <button
                       key={key}
                       type="button"
@@ -588,7 +596,7 @@ export default function HomePage() {
                         setVisibleCount(9);
                       }}
                     >
-                      <span>{t(`${key}_cars`)}</span>
+                      <span>{label}</span>
                       <span style={{ opacity: 0.72, fontSize: 11 }} dir="ltr">({count})</span>
                     </button>
                   ))}

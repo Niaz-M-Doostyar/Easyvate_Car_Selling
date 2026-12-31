@@ -7,6 +7,7 @@ import { Heart, Gauge, Cog, Fuel, ArrowRight, Scale, Check, Camera } from 'lucid
 import { formatCurrency } from '@/utils/currency';
 import { publicAssetUrl } from '@/utils/publicAssetUrl';
 import { getSpaText } from '@/lib/spaStrings';
+import { isVehicleNonLicensed } from '@/utils/vehicleLicense';
 
 const getImageUrl = (item) => {
   const path = typeof item === 'string' ? item : item?.path;
@@ -32,6 +33,7 @@ export function VehicleCard({
   onToggleCompare,
 }) {
   const ui = getSpaText(locale);
+  const isNonLicensed = isVehicleNonLicensed(vehicle);
   const title = `${vehicle.manufacturer || ''} ${vehicle.model || ''} ${vehicle.year || ''}`.trim();
   const rawImages = vehicle.images || vehicle.allImages || [];
   const images = rawImages.length > 0 ? rawImages.slice(0, 6).map(getImageUrl) : ['/img/cars/car-1.jpg'];
@@ -118,7 +120,9 @@ export function VehicleCard({
       <div className="vm-ad-media" onMouseMove={handlePhotoScrub} onClick={handleOpen}>
         <div className="vm-ad-top-badges">
           {badgeText && <span className="vm-badge vm-badge-dark">{badgeText}</span>}
-          {vehicle.status && <span className="vm-badge vm-badge-emerald">{vehicle.status}</span>}
+          <span className={`vm-badge ${isNonLicensed ? 'vm-badge-amber' : 'vm-badge-emerald'}`}>
+            {isNonLicensed ? ui.nonLicensedBadge : ui.licensedBadge}
+          </span>
         </div>
 
         {onToggleSave && (

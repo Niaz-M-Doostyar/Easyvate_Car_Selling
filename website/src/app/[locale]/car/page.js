@@ -12,10 +12,13 @@ import Footer from '@/components/Footer';
 import { Icon } from '@/components/Icons';
 import { VehicleCard, VehicleCardSkeleton } from '@/components/VehicleCard';
 import { fetchCached, getCachedSync } from '@/lib/clientCache';
+import { getSpaText } from '@/lib/spaStrings';
+import { isVehicleLicensed, isVehicleNonLicensed } from '@/utils/vehicleLicense';
 
 const EMPTY_FILTERS = {
   brand: '',
   model: '',
+  licenseStatus: '',
   bodyStyle: '',
   year: '',
   transmission: '',
@@ -31,6 +34,7 @@ export default function CarPage() {
   const { t } = useTranslation('common');
   const params = useParams();
   const locale = params?.locale || 'en';
+  const ui = getSpaText(locale);
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -50,6 +54,7 @@ export default function CarPage() {
     const initial = {
       brand: searchParams.get('brand') || '',
       model: searchParams.get('model') || '',
+      licenseStatus: searchParams.get('license') || '',
       bodyStyle: searchParams.get('bodyStyle') || '',
       year: searchParams.get('year') || '',
       transmission: searchParams.get('transmission') || '',
@@ -111,6 +116,10 @@ export default function CarPage() {
 
       const matchesBrand = !appliedFilters.brand || v.manufacturer === appliedFilters.brand;
       const matchesModel = !appliedFilters.model || v.model === appliedFilters.model;
+      const matchesLicense =
+        !appliedFilters.licenseStatus ||
+        (appliedFilters.licenseStatus === 'licensed' && isVehicleLicensed(v)) ||
+        (appliedFilters.licenseStatus === 'nonLicensed' && isVehicleNonLicensed(v));
       const matchesBodyStyle = !appliedFilters.bodyStyle || v.category === appliedFilters.bodyStyle;
       const matchesYear = !appliedFilters.year || Number(v.year) === Number(appliedFilters.year);
       const matchesTransmission = !appliedFilters.transmission || v.transmission === appliedFilters.transmission;
@@ -130,6 +139,7 @@ export default function CarPage() {
         matchesSearch &&
         matchesBrand &&
         matchesModel &&
+        matchesLicense &&
         matchesBodyStyle &&
         matchesYear &&
         matchesTransmission &&
@@ -267,6 +277,12 @@ export default function CarPage() {
                     {filteredModels.map((m) => (
                       <option key={m} value={m}>{m}</option>
                     ))}
+                  </select>
+
+                  <select className="nk-select" name="licenseStatus" value={draftFilters.licenseStatus} onChange={handleDraftChange}>
+                    <option value="">{ui.licenseCategory}: {t('all_cars')}</option>
+                    <option value="licensed">{t('licensed_cars')}</option>
+                    <option value="nonLicensed">{ui.nonLicensedCars}</option>
                   </select>
 
                   <select className="nk-select" name="bodyStyle" value={draftFilters.bodyStyle} onChange={handleDraftChange}>
