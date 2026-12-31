@@ -56,19 +56,11 @@ const Showroom3DStage = dynamic(() => import('@/components/Showroom3DStage'), {
   loading: () => (
     <div
       style={{
-        borderRadius: 30,
-        minHeight: 495,
-        background: 'radial-gradient(circle at 50% 28%, #101f44 0%, #070d1e 70%)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        color: '#94a3b8',
-        fontWeight: 700,
-        fontSize: 13,
+        width: '100%',
+        height: 'clamp(520px, 82svh, 780px)',
+        background: '#080b12',
       }}
-    >
-      Loading 3D Showroom...
-    </div>
+    />
   ),
 });
 
@@ -441,30 +433,66 @@ export default function HomePage() {
 
       <main>
         {/* ================================================================
-            HERO — FULL-WIDTH PANORAMIC 3D SHOWROOM + FLOATING SMART FINDER
+            HERO — FULL-SCREEN EDGE-TO-EDGE BMW / PORSCHE SHOWCASE
            ================================================================ */}
         <section id="top" className={styles.hero}>
+          <Showroom3DStage
+            vehicles={fullPool}
+            carouselSlides={carouselSlides}
+            onSelectVehicle={setSelectedVehicle}
+            onBrowseInventory={() => scrollToSection('inventory')}
+            locale={locale}
+            detailLabel={t('Detail')}
+            browseLabel={t('browse')}
+            locationLabel={t('location_address')}
+            totalCars={fullPool.length}
+          />
+        </section>
+
+        {/* Clean Full-Width Smart Search & Live Showroom Stats Strip */}
+        <section className={styles.finderStrip}>
           <div className="vm-container">
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-              className={styles.heroTopBar}
-            >
-              <div className={styles.heroHeadlineCol}>
-                <span className={styles.livePill}>
-                  <span className={styles.liveDot} />
-                  <span>
-                    {t('location_address')} • <bdi dir="ltr">{fullPool.length || 78}</bdi> {ui.verifiedLive}
-                  </span>
-                </span>
-                <h1 className={styles.heroTitle}>
-                  {t('hero_lead')}{' '}
-                  <span className="vm-grad-text">{t('hero_accent')}</span>
-                </h1>
+            <div className={styles.finderStripInner}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <form
+                  className={styles.smartBar}
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    scrollToSection('inventory');
+                  }}
+                >
+                  <Search size={18} style={{ color: 'var(--vm-primary)', flexShrink: 0 }} />
+                  <input
+                    className={styles.smartInput}
+                    type="text"
+                    value={heroQuery}
+                    onChange={(e) => setHeroQuery(e.target.value)}
+                    placeholder={ui.smartPlaceholder}
+                  />
+                  <button type="submit" className="vm-btn vm-btn-dark" style={{ padding: '10px 20px', borderRadius: 12 }}>
+                    <span>{ui.searchBtn}</span>
+                    <ArrowRight size={15} className="vm-flip-rtl" />
+                  </button>
+                </form>
+
+                <div className={styles.smartChips}>
+                  {quickChips.map((chip) => (
+                    <button
+                      key={chip.query}
+                      type="button"
+                      className={styles.smartChip}
+                      onClick={() => {
+                        setHeroQuery(chip.query);
+                        scrollToSection('inventory');
+                      }}
+                    >
+                      {chip.label}
+                    </button>
+                  ))}
+                </div>
               </div>
 
-              <div className={styles.trustStrip}>
+              <div className={styles.trustStrip} style={{ paddingTop: 0 }}>
                 <div className={styles.trustItem}>
                   <span className={styles.trustNum} dir="ltr">{fullPool.length || 78}+</span>
                   <span className={styles.trustLabel}>{t('vehicles_available') || 'Available Now'}</span>
@@ -478,68 +506,7 @@ export default function HomePage() {
                   <span className={styles.trustLabel}>{t('happy_clients') || 'Happy Clients'}</span>
                 </div>
               </div>
-            </motion.div>
-
-            {/* Full-Width Panoramic 3D Orbital Showroom Slider */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.985 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.5, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <Showroom3DStage
-                vehicles={fullPool}
-                carouselSlides={carouselSlides}
-                onSelectVehicle={setSelectedVehicle}
-                onBrowseInventory={() => scrollToSection('inventory')}
-                locale={locale}
-                detailLabel={t('Detail')}
-              />
-            </motion.div>
-
-            {/* Floating Smart Natural-Language Car Finder */}
-            <motion.div
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-              className={styles.heroSearchWrap}
-            >
-              <form
-                className={styles.smartBar}
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  scrollToSection('inventory');
-                }}
-              >
-                <Search size={18} style={{ color: 'var(--vm-primary)', flexShrink: 0 }} />
-                <input
-                  className={styles.smartInput}
-                  type="text"
-                  value={heroQuery}
-                  onChange={(e) => setHeroQuery(e.target.value)}
-                  placeholder={ui.smartPlaceholder}
-                />
-                <button type="submit" className="vm-btn vm-btn-primary" style={{ padding: '10px 20px', borderRadius: 12 }}>
-                  <span>{ui.searchBtn}</span>
-                  <ArrowRight size={15} className="vm-flip-rtl" />
-                </button>
-              </form>
-
-              <div className={styles.smartChips}>
-                {quickChips.map((chip) => (
-                  <button
-                    key={chip.query}
-                    type="button"
-                    className={styles.smartChip}
-                    onClick={() => {
-                      setHeroQuery(chip.query);
-                      scrollToSection('inventory');
-                    }}
-                  >
-                    {chip.label}
-                  </button>
-                ))}
-              </div>
-            </motion.div>
+            </div>
           </div>
         </section>
 

@@ -2,61 +2,30 @@
    Veloce Market 2026 — Marketplace Home Page Styles
    ========================================================================== */
 
-/* Hero Spotlight Ad Stage */
+/* Hero — Edge-to-Edge Porsche / BMW Full-Screen Bleed */
 .hero {
   position: relative;
-  overflow: hidden;
-  padding-block: clamp(16px, 2vw, 24px) clamp(28px, 3.5vw, 44px);
-  background:
-    radial-gradient(circle at 12% 15%, rgba(37, 99, 235, 0.08), transparent 42%),
-    radial-gradient(circle at 86% 24%, rgba(14, 165, 233, 0.09), transparent 44%),
-    radial-gradient(circle at 52% 95%, rgba(5, 150, 105, 0.06), transparent 45%),
-    #ffffff;
+  padding: 0;
+  background: #080b12;
+}
+
+.finderStrip {
+  background: #ffffff;
   border-bottom: 1px solid var(--vm-line);
+  padding-block: 26px;
 }
 
-.heroTopBar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 14px 28px;
-  margin-bottom: 16px;
-}
-
-.heroHeadlineCol {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-}
-
-.heroTitle {
-  font-size: clamp(28px, 3.5vw, 46px);
-  font-weight: 800;
-  line-height: 1.06;
-  color: var(--vm-ink);
-}
-
-:global([dir="ltr"]) .heroTitle {
-  letter-spacing: -0.04em;
-}
-
-:global([dir="rtl"]) .heroTitle {
-  font-size: clamp(26px, 3.2vw, 42px);
-  line-height: 1.28;
-}
-
-.heroSearchWrap {
-  position: relative;
-  z-index: 35;
-  max-width: 880px;
-  margin: -30px auto 0;
-  padding-inline: 14px;
-  display: flex;
-  flex-direction: column;
+.finderStripInner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) auto;
+  gap: 20px 32px;
   align-items: center;
-  gap: 10px;
+}
+
+@media (max-width: 960px) {
+  .finderStripInner {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .livePill {
