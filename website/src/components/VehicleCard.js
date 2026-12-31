@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import { Heart, Gauge, Cog, Fuel, ArrowRight, Scale, Check, Camera } from 'lucide-react';
 import { formatCurrency } from '@/utils/currency';
 import { publicAssetUrl } from '@/utils/publicAssetUrl';
+import { getSpaText } from '@/lib/spaStrings';
 
 const getImageUrl = (item) => {
   const path = typeof item === 'string' ? item : item?.path;
@@ -30,6 +31,7 @@ export function VehicleCard({
   isCompared = false,
   onToggleCompare,
 }) {
+  const ui = getSpaText(locale);
   const title = `${vehicle.manufacturer || ''} ${vehicle.model || ''} ${vehicle.year || ''}`.trim();
   const rawImages = vehicle.images || vehicle.allImages || [];
   const images = rawImages.length > 0 ? rawImages.slice(0, 6).map(getImageUrl) : ['/img/cars/car-1.jpg'];
@@ -155,7 +157,9 @@ export function VehicleCard({
         <div>
           <h3 className="vm-ad-title" onClick={handleOpen}>
             <Link href={`/${locale}/carDetails?id=${vehicle.id}`} onClick={handleOpen}>
-              {title}
+              <bdi>{vehicle.manufacturer}</bdi>{' '}
+              <bdi>{vehicle.model}</bdi>{' '}
+              <bdi dir="ltr">{vehicle.year}</bdi>
             </Link>
           </h3>
           {vehicle.category && (
@@ -194,16 +198,16 @@ export function VehicleCard({
                 }}
               >
                 {isCompared ? <Check size={13} /> : <Scale size={13} />}
-                <span>{isCompared ? 'Added' : 'Compare'}</span>
+                <span>{isCompared ? ui.added : ui.compare}</span>
               </button>
             )}
             <Link
               href={`/${locale}/carDetails?id=${vehicle.id}`}
               onClick={handleOpen}
               className="vm-inspect-btn"
-              aria-label={`${detailLabel}: ${title}`}
+              aria-label={`${detailLabel || ui.inspect}: ${title}`}
             >
-              <span>{detailLabel || 'Inspect'}</span>
+              <span>{detailLabel || ui.inspect}</span>
               <ArrowRight size={13} className="vm-flip-rtl" />
             </Link>
           </div>

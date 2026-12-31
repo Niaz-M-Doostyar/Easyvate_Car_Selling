@@ -159,14 +159,7 @@ export default function Header({
                   className={`vm-nav-item ${active ? 'is-active' : ''}`}
                   onClick={(e) => handleNavClick(e, item)}
                 >
-                  {active && (
-                    <motion.span
-                      layoutId="vmActiveNavPill"
-                      className="vm-nav-pill"
-                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                    />
-                  )}
-                  <span>{item.label}</span>
+                  {item.label}
                 </Link>
               );
             })}

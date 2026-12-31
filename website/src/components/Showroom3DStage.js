@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { formatCurrency, getCurrencySymbol } from '@/utils/currency';
 import { publicAssetUrl } from '@/utils/publicAssetUrl';
+import { getSpaText } from '@/lib/spaStrings';
 
 const THEMES = [
   { id: 'cobalt', name: 'Cobalt Cyber', primary: 0x38bdf8, secondary: 0x2563eb, accent: 0x10b981, css: '#2563eb', glow: 'rgba(56, 189, 248, 0.5)' },
@@ -37,8 +38,10 @@ export default function Showroom3DStage({
   carouselSlides = [],
   onSelectVehicle,
   onBrowseInventory,
+  locale = 'en',
   detailLabel,
 }) {
+  const ui = getSpaText(locale);
   const canvasMountRef = useRef(null);
   const sceneRefs = useRef(null);
   const warpPulseRef = useRef(0);
@@ -90,11 +93,11 @@ export default function Showroom3DStage({
         mileage: matchedVehicle?.mileage ? `${Number(matchedVehicle.mileage).toLocaleString()} km` : null,
         transmission: matchedVehicle?.transmission || null,
         engine: formatEngine(matchedVehicle?.engineType),
-        badge: 'FEATURED SLIDER',
+        badge: ui.featuredSlider,
         vehicle: matchedVehicle,
       };
     });
-  }, [carouselSlides, vehicles]);
+  }, [carouselSlides, vehicles, ui.featuredSlider]);
 
   const total = slides.length;
 
@@ -483,11 +486,11 @@ export default function Showroom3DStage({
         background: 'radial-gradient(circle at 50% 28%, #101f44 0%, #070d1e 65%, #040711 100%)',
         border: '1px solid rgba(148, 163, 184, 0.24)',
         boxShadow: '0 32px 90px rgba(15, 23, 42, 0.28)',
-        minHeight: 590,
+        minHeight: 495,
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        padding: '18px 22px 44px',
+        padding: '14px 20px 38px',
         userSelect: 'none',
       }}
     >
@@ -527,7 +530,7 @@ export default function Showroom3DStage({
               letterSpacing: '0.08em',
             }}
           >
-            <Orbit size={13} style={{ color: theme.css }} /> 3D ORBITAL SHOWROOM • {activeIdx + 1}/{total || 1}
+            <Orbit size={13} style={{ color: theme.css }} /> {ui.orbitalTitle} • <span dir="ltr">{activeIdx + 1}/{total || 1}</span>
           </span>
 
           {/* 3D Slider Geometry Mode Switcher: Orbital Ring vs Stacked 3D Deck */}
@@ -541,8 +544,8 @@ export default function Showroom3DStage({
             }}
           >
             {[
-              { id: 'orbital', label: 'Orbital', icon: Orbit },
-              { id: 'deck', label: '3D Deck', icon: Layers },
+              { id: 'orbital', label: ui.orbital, icon: Orbit },
+              { id: 'deck', label: ui.deck3d, icon: Layers },
             ].map((m) => {
               const MIcon = m.icon;
               const on = viewStyle === m.id;
@@ -637,7 +640,7 @@ export default function Showroom3DStage({
         style={{
           position: 'relative',
           zIndex: 10,
-          height: 430,
+          height: 368,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -763,7 +766,7 @@ export default function Showroom3DStage({
                 }}
                 style={{
                   position: 'absolute',
-                  width: 'min(620px, 84%)',
+                  width: 'min(540px, 84%)',
                   zIndex: tf.zIndex,
                   cursor: 'pointer',
                   filter: isCenter ? 'none' : 'brightness(0.74) saturate(0.88)',

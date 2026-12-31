@@ -7,6 +7,7 @@ import { useParams } from 'next/navigation';
 import { MapPin, Phone, Mail, Clock, ArrowUp } from 'lucide-react';
 import { Icon } from '@/components/Icons';
 import { fetchCached, getCachedSync } from '@/lib/clientCache';
+import { getSpaText } from '@/lib/spaStrings';
 
 const normalizeUrl = (url) => {
   if (!url || url === '#') return '#';
@@ -18,6 +19,7 @@ export default function Footer({ isSpa = false, onNavigateSection }) {
   const { t } = useTranslation('common');
   const params = useParams();
   const locale = params?.locale || 'en';
+  const ui = getSpaText(locale);
   const cacheKey = `/api/footer?locale=${locale}`;
   const [contact, setContact] = useState(() => getCachedSync(cacheKey)?.contact || null);
 
@@ -38,10 +40,10 @@ export default function Footer({ isSpa = false, onNavigateSection }) {
   const instagram = normalizeUrl(contact?.instagram);
   const youtube = normalizeUrl(contact?.youtube);
   const phone = contact?.phone || '+93 700 000 000';
-  const email = contact?.email || 'info@niazikhpalwak.com';
+  const email = (contact?.email || 'info@niazikhpalwak.com').replace('niazaikhpalwak.com', 'niazikhpalwak.com');
   const address = contact?.address || 'Kandahar, Afghanistan';
   const hours = contact?.weekdays || '8AM - 5PM';
-  const description = contact?.description || t('footerDesc');
+  const description = (contact?.description || t('footerDesc')).replace(/Niazai/g, 'Niazi');
 
   const jump = (e, id) => {
     if (isSpa && onNavigateSection) {
@@ -101,9 +103,9 @@ export default function Footer({ isSpa = false, onNavigateSection }) {
             <h5>{t('topBrand')}</h5>
             <ul className="vm-footer-links">
               <li><Link href={`/${locale}/car?brand=Toyota`}>{t('toyota')}</Link></li>
-              <li><Link href={`/${locale}/car?brand=Lexus`}>Lexus</Link></li>
-              <li><Link href={`/${locale}/car?brand=Mercedes`}>{t('mercedes')}</Link></li>
-              <li><Link href={`/${locale}/car?brand=BMW`}>{t('bmw')}</Link></li>
+              <li><Link href={`/${locale}/car?brand=Landrover`}>Land Rover</Link></li>
+              <li><Link href={`/${locale}/car?brand=Honda`}>Honda</Link></li>
+              <li><Link href={`/${locale}/car?q=Lexus`}>Lexus</Link></li>
             </ul>
           </div>
 
@@ -119,7 +121,7 @@ export default function Footer({ isSpa = false, onNavigateSection }) {
         </div>
 
         <div className="vm-footer-bottom">
-          <p>{t('footer_rights')}</p>
+          <p>{(t('footer_rights') || '').replace(/Niazai/g, 'Niazi')}</p>
           <button
             type="button"
             className="vm-btn vm-btn-outline"
@@ -127,7 +129,7 @@ export default function Footer({ isSpa = false, onNavigateSection }) {
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           >
             <ArrowUp size={14} />
-            <span>Top</span>
+            <span>{ui.topBtn}</span>
           </button>
         </div>
       </div>
