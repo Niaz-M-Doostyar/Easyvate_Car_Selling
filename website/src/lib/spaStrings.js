@@ -1,6 +1,8 @@
 // Localized UI copy for all modern SPA marketplace controls (en / ps / fa)
 const STRINGS = {
   en: {
+    brandName: 'Niazi Khpalwak',
+    brandSub: 'Motors Market',
     liveAds: 'LIVE ADS',
     verifiedLive: 'Verified Cars Live',
     orbitalTitle: '3D ORBITAL SHOWROOM',
@@ -44,6 +46,8 @@ const STRINGS = {
     licenseCategory: 'License Status',
   },
   ps: {
+    brandName: 'نیازی خپلواک',
+    brandSub: 'موټر فروشی',
     liveAds: 'تازه اعلانونه',
     verifiedLive: 'تصدیق شوي موټرونه',
     orbitalTitle: 'درې بعدي نندارتون',
@@ -87,6 +91,8 @@ const STRINGS = {
     licenseCategory: 'د اسنادو حالت',
   },
   fa: {
+    brandName: 'نیازی خپلواک',
+    brandSub: 'موتر فروشی',
     liveAds: 'آگهی‌های تازه',
     verifiedLive: 'موترهای تأیید شده',
     orbitalTitle: 'نمایشگاه سه‌بعدی',

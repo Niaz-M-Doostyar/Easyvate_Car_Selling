@@ -1309,7 +1309,7 @@ export default function HomePage() {
                 <div style={{ background: '#ffffff', borderRadius: 18, padding: 12, color: '#0f172a' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
                     <img src="/img/NiazaiKhapalwak.jpeg" alt="" style={{ width: 22, height: 22, borderRadius: 6, objectFit: 'cover' }} />
-                    <span style={{ fontSize: 11, fontWeight: 800 }}>Niazi Khpalwak</span>
+                    <span style={{ fontSize: 11, fontWeight: 800 }}>{ui.brandName}</span>
                   </div>
                   <div style={{ borderRadius: 10, overflow: 'hidden', aspectRatio: '16 / 10', background: '#0b1120', marginBottom: 8 }}>
                     <img

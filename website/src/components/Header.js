@@ -19,6 +19,7 @@ import {
   Clock,
 } from 'lucide-react';
 import { fetchCached, getCachedSync } from '@/lib/clientCache';
+import { getSpaText } from '@/lib/spaStrings';
 
 const LANGUAGES = [
   { code: 'en', label: 'English' },
@@ -38,6 +39,7 @@ export default function Header({
   const pathname = usePathname();
   const params = useParams();
   const locale = params?.locale || 'en';
+  const ui = getSpaText(locale);
   const adminLocale = locale === 'fa' ? 'prs' : locale;
   const { t } = useTranslation('common');
 
@@ -134,7 +136,6 @@ export default function Header({
           <Link
             href={`/${locale}`}
             className="vm-brand"
-            dir="ltr"
             onClick={(e) => {
               if (isSpa && onNavigateSection) {
                 e.preventDefault();
@@ -142,10 +143,10 @@ export default function Header({
               }
             }}
           >
-            <img src="/img/NiazaiKhapalwak.jpeg" alt="Niazi Khpalwak Motors" className="vm-brand-logo" />
-            <div>
-              <div className="vm-brand-name">Niazi Khpalwak</div>
-              <div className="vm-brand-sub">Motors Market</div>
+            <img src="/img/NiazaiKhapalwak.jpeg" alt={`${ui.brandName} ${ui.brandSub}`} className="vm-brand-logo" />
+            <div className="vm-brand-text">
+              <div className="vm-brand-name">{ui.brandName}</div>
+              <div className="vm-brand-sub">{ui.brandSub}</div>
             </div>
           </Link>
 
@@ -279,7 +280,10 @@ export default function Header({
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 14, borderBottom: '1px solid var(--vm-line)' }}>
-                <span className="vm-brand-name">Niazi Khpalwak</span>
+                <div>
+                  <div className="vm-brand-name">{ui.brandName}</div>
+                  <div className="vm-brand-sub">{ui.brandSub}</div>
+                </div>
                 <button type="button" className="vm-close-btn" onClick={() => setMobileOpen(false)} aria-label="Close">
                   <X size={18} />
                 </button>

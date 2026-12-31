@@ -57,11 +57,11 @@ export default function Footer({ isSpa = false, onNavigateSection }) {
       <div className="vm-container">
         <div className="vm-footer-grid">
           <div>
-            <Link href={`/${locale}`} onClick={(e) => jump(e, 'top')} className="vm-brand" dir="ltr" style={{ marginBottom: 14 }}>
-              <img src="/img/NiazaiKhapalwak.jpeg" alt="Niazi Khpalwak Motors" className="vm-brand-logo" />
-              <div>
-                <div className="vm-brand-name">Niazi Khpalwak</div>
-                <div className="vm-brand-sub">Motors Market</div>
+            <Link href={`/${locale}`} onClick={(e) => jump(e, 'top')} className="vm-brand" style={{ marginBottom: 14 }}>
+              <img src="/img/NiazaiKhapalwak.jpeg" alt={`${ui.brandName} ${ui.brandSub}`} className="vm-brand-logo" />
+              <div className="vm-brand-text">
+                <div className="vm-brand-name">{ui.brandName}</div>
+                <div className="vm-brand-sub">{ui.brandSub}</div>
               </div>
             </Link>
             <p style={{ fontSize: 14, lineHeight: 1.75, color: 'var(--vm-muted)', maxWidth: '38ch' }}>{description}</p>
