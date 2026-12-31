@@ -376,99 +376,104 @@ export default function HomePage() {
 
       <main>
         {/* ================================================================
-            HERO — 3D INTERACTIVE SHOWROOM + FEATURED ADS + SMART FINDER
+            HERO — FULL-WIDTH PANORAMIC 3D SHOWROOM + FLOATING SMART FINDER
            ================================================================ */}
         <section id="top" className={styles.hero}>
           <div className="vm-container">
-            <div className={styles.heroGrid}>
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-                className={styles.heroLeft}
-              >
+            {/* Compact Editorial Title & Live Trust Strip */}
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className={styles.heroTopBar}
+            >
+              <div className={styles.heroHeadlineCol}>
                 <span className={styles.livePill}>
                   <span className={styles.liveDot} />
                   <span>{t('location_address')} • {fullPool.length || 78} Verified Cars Live</span>
                 </span>
-
                 <h1 className={styles.heroTitle}>
                   {t('hero_lead')}{' '}
                   <span className="vm-grad-text">{t('hero_accent')}</span>
                 </h1>
+              </div>
 
-                <p className={styles.heroSub}>{t('provide')}</p>
-
-                {/* Gemini-Style Smart Natural-Language Car Finder */}
-                <form
-                  className={styles.smartBar}
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    scrollToSection('inventory');
-                  }}
-                >
-                  <Search size={18} style={{ color: 'var(--vm-primary)', flexShrink: 0 }} />
-                  <input
-                    className={styles.smartInput}
-                    type="text"
-                    value={heroQuery}
-                    onChange={(e) => setHeroQuery(e.target.value)}
-                    placeholder='Try "Toyota", "Lexus", "Hybrid", or "under 25000"...'
-                  />
-                  <button type="submit" className="vm-btn vm-btn-primary" style={{ padding: '10px 18px', borderRadius: 12 }}>
-                    <span>{t('search') || 'Find Cars'}</span>
-                    <ArrowRight size={15} className="vm-flip-rtl" />
-                  </button>
-                </form>
-
-                <div className={styles.smartChips}>
-                  {['Toyota', 'Lexus', 'Honda', 'under 20000', 'under 40000'].map((chip) => (
-                    <button
-                      key={chip}
-                      type="button"
-                      className={styles.smartChip}
-                      onClick={() => {
-                        setHeroQuery(chip);
-                        scrollToSection('inventory');
-                      }}
-                    >
-                      {chip}
-                    </button>
-                  ))}
+              <div className={styles.trustStrip}>
+                <div className={styles.trustItem}>
+                  <span className={styles.trustNum}>300+</span>
+                  <span className={styles.trustLabel}>{t('vehicles_available') || 'Vehicles'}</span>
                 </div>
-
-                <div className={styles.trustStrip}>
-                  <div className={styles.trustItem}>
-                    <span className={styles.trustNum}>300+</span>
-                    <span className={styles.trustLabel}>{t('vehicles_available') || 'Vehicles'}</span>
-                  </div>
-                  <div className={styles.trustItem}>
-                    <span className={styles.trustNum}>1,000+</span>
-                    <span className={styles.trustLabel}>{t('cars_sold') || 'Cars Sold'}</span>
-                  </div>
-                  <div className={styles.trustItem}>
-                    <span className={styles.trustNum}>900+</span>
-                    <span className={styles.trustLabel}>{t('happy_clients') || 'Happy Clients'}</span>
-                  </div>
+                <div className={styles.trustItem}>
+                  <span className={styles.trustNum}>1,000+</span>
+                  <span className={styles.trustLabel}>{t('cars_sold') || 'Cars Sold'}</span>
                 </div>
-              </motion.div>
+                <div className={styles.trustItem}>
+                  <span className={styles.trustNum}>900+</span>
+                  <span className={styles.trustLabel}>{t('happy_clients') || 'Happy Clients'}</span>
+                </div>
+              </div>
+            </motion.div>
 
-              {/* Right Column: Interactive 3D WebGL Shapes + Real Showroom Cars 3D Coverflow Slider */}
-              <motion.div
-                initial={{ opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+            {/* Full-Width Panoramic 3D Orbital Showroom Slider */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.985 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.55, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <Showroom3DStage
+                vehicles={fullPool}
+                carouselSlides={carouselSlides}
+                onSelectVehicle={setSelectedVehicle}
+                onBrowseInventory={() => scrollToSection('inventory')}
+                locale={locale}
+                detailLabel={t('Detail')}
+              />
+            </motion.div>
+
+            {/* Floating Gemini-Style Smart Natural-Language Car Finder */}
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+              className={styles.heroSearchWrap}
+            >
+              <form
+                className={styles.smartBar}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  scrollToSection('inventory');
+                }}
               >
-                <Showroom3DStage
-                  vehicles={fullPool}
-                  carouselSlides={carouselSlides}
-                  onSelectVehicle={setSelectedVehicle}
-                  onBrowseInventory={() => scrollToSection('inventory')}
-                  locale={locale}
-                  detailLabel={t('Detail')}
+                <Search size={18} style={{ color: 'var(--vm-primary)', flexShrink: 0 }} />
+                <input
+                  className={styles.smartInput}
+                  type="text"
+                  value={heroQuery}
+                  onChange={(e) => setHeroQuery(e.target.value)}
+                  placeholder='Try "Toyota", "Lexus", "Hybrid", or "under 25000"...'
                 />
-              </motion.div>
-            </div>
+                <button type="submit" className="vm-btn vm-btn-primary" style={{ padding: '10px 20px', borderRadius: 12 }}>
+                  <span>{t('search') || 'Find Cars'}</span>
+                  <ArrowRight size={15} className="vm-flip-rtl" />
+                </button>
+              </form>
+
+              <div className={styles.smartChips}>
+                {['Toyota', 'Lexus', 'Honda', 'under 20000', 'under 40000'].map((chip) => (
+                  <button
+                    key={chip}
+                    type="button"
+                    className={styles.smartChip}
+                    onClick={() => {
+                      setHeroQuery(chip);
+                      scrollToSection('inventory');
+                    }}
+                  >
+                    {chip}
+                  </button>
+                ))}
+              </div>
+            </motion.div>
           </div>
         </section>
 

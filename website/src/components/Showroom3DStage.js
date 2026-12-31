@@ -47,8 +47,18 @@ export default function Showroom3DStage({
   const [activeIdx, setActiveIdx] = useState(0);
   const [autoPlay, setAutoPlay] = useState(true);
   const [viewStyle, setViewStyle] = useState('orbital'); // 'orbital' | 'deck'
+  const [stageWidth, setStageWidth] = useState(1100);
   const [podTilt, setPodTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, over: false });
   const dragStartRef = useRef(null);
+
+  useEffect(() => {
+    const updateW = () => {
+      if (canvasMountRef.current) setStageWidth(canvasMountRef.current.clientWidth || window.innerWidth);
+    };
+    updateW();
+    window.addEventListener('resize', updateW);
+    return () => window.removeEventListener('resize', updateW);
+  }, []);
 
   const theme = THEMES[themeIdx];
 
@@ -402,30 +412,30 @@ export default function Showroom3DStage({
     return diff;
   };
 
-  // Compute 3D spatial transform for each car pod
+  // Compute responsive 3D spatial transform for each full-width panoramic car pod
   const getPodTransform = (offset) => {
     const abs = Math.abs(offset);
+    const spread = stageWidth >= 1024 ? 360 : stageWidth >= 680 ? 250 : 155;
     if (viewStyle === 'deck') {
       return {
-        x: offset * 115,
-        y: abs * 14,
-        z: -abs * 150,
+        x: offset * (spread * 0.45),
+        y: abs * 16,
+        z: -abs * 160,
         rotateY: offset * -14,
-        rotateZ: offset * 3.5,
-        scale: Math.max(0.7, 1 - abs * 0.13),
-        opacity: abs > 2 ? 0 : Math.max(0.28, 1 - abs * 0.34),
+        rotateZ: offset * 3.2,
+        scale: Math.max(0.72, 1 - abs * 0.12),
+        opacity: abs > 2 ? 0 : Math.max(0.32, 1 - abs * 0.32),
         zIndex: 20 - abs * 4,
       };
     }
-    // Default 'orbital' curved 3D showroom turntable
     return {
-      x: offset * 210,
-      y: abs * 10,
-      z: -abs * 210,
-      rotateY: offset * -36,
+      x: offset * spread,
+      y: abs * 12,
+      z: -abs * 240,
+      rotateY: offset * -34,
       rotateZ: 0,
-      scale: Math.max(0.68, 1 - abs * 0.16),
-      opacity: abs > 2 ? 0 : Math.max(0.22, 1 - abs * 0.36),
+      scale: Math.max(0.7, 1 - abs * 0.15),
+      opacity: abs > 2 ? 0 : Math.max(0.28, 1 - abs * 0.32),
       zIndex: 20 - abs * 4,
     };
   };
@@ -473,11 +483,11 @@ export default function Showroom3DStage({
         background: 'radial-gradient(circle at 50% 28%, #101f44 0%, #070d1e 65%, #040711 100%)',
         border: '1px solid rgba(148, 163, 184, 0.24)',
         boxShadow: '0 32px 90px rgba(15, 23, 42, 0.28)',
-        minHeight: 530,
+        minHeight: 590,
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        padding: '16px 18px 16px',
+        padding: '18px 22px 44px',
         userSelect: 'none',
       }}
     >
@@ -627,11 +637,11 @@ export default function Showroom3DStage({
         style={{
           position: 'relative',
           zIndex: 10,
-          height: 356,
+          height: 430,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          perspective: 1350,
+          perspective: 1550,
           cursor: 'grab',
         }}
       >
@@ -641,11 +651,11 @@ export default function Showroom3DStage({
           style={{
             position: 'absolute',
             bottom: 8,
-            width: 360,
-            height: 62,
+            width: 560,
+            height: 76,
             borderRadius: '50%',
             background: `radial-gradient(ellipse at center, ${theme.glow} 0%, transparent 70%)`,
-            filter: 'blur(12px)',
+            filter: 'blur(14px)',
             transform: 'rotateX(65deg)',
             pointerEvents: 'none',
           }}
@@ -753,10 +763,10 @@ export default function Showroom3DStage({
                 }}
                 style={{
                   position: 'absolute',
-                  width: 'min(420px, 84%)',
+                  width: 'min(620px, 84%)',
                   zIndex: tf.zIndex,
                   cursor: 'pointer',
-                  filter: isCenter ? 'none' : 'brightness(0.72) saturate(0.85)',
+                  filter: isCenter ? 'none' : 'brightness(0.74) saturate(0.88)',
                 }}
               >
                 {/* Glowing Chamfered Outer Rim Shell */}
