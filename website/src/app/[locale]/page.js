@@ -41,21 +41,20 @@ import { VehicleCard, VehicleCardSkeleton } from '@/components/VehicleCard';
 import VehicleDetailModal from '@/components/VehicleDetailModal';
 import SpotlightSearch from '@/components/SpotlightSearch';
 import CompareModal from '@/components/CompareModal';
-import { formatCurrency, getCurrencySymbol } from '@/utils/currency';
+import { formatCurrency } from '@/utils/currency';
 import { publicAssetUrl } from '@/utils/publicAssetUrl';
 import { fetchCached, getCachedSync } from '@/lib/clientCache';
 import styles from './home.module.css';
 
-// Load Three.js 3D Showroom dynamically on client for zero SSR overhead
+// Load Three.js 3D Real-Cars Showroom & 3D Geometric Shapes dynamically on client
 const Showroom3DStage = dynamic(() => import('@/components/Showroom3DStage'), {
   ssr: false,
   loading: () => (
     <div
       style={{
-        borderRadius: 26,
-        minHeight: 420,
-        aspectRatio: '16 / 11',
-        background: 'radial-gradient(circle at 50% 35%, #1e293b 0%, #0b1120 75%)',
+        borderRadius: 28,
+        minHeight: 465,
+        background: 'radial-gradient(circle at 50% 32%, #172554 0%, #0b1120 68%)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -64,10 +63,12 @@ const Showroom3DStage = dynamic(() => import('@/components/Showroom3DStage'), {
         fontSize: 13,
       }}
     >
-      Initializing 3D Showroom...
+      Loading 3D Live Showroom...
     </div>
   ),
 });
+
+const Section3DShapes = dynamic(() => import('@/components/Section3DShapes'), { ssr: false });
 
 const EMPTY_FILTERS = {
   brand: '',
@@ -105,7 +106,6 @@ export default function HomePage() {
 
   // Marketplace SPA Interactive State
   const [activeSection, setActiveSection] = useState('top');
-  const [heroMode, setHeroMode] = useState('3d'); // '3d' | 'ads'
   const [activeCategory, setActiveCategory] = useState('all');
   const [heroQuery, setHeroQuery] = useState('');
   const [filters, setFilters] = useState(EMPTY_FILTERS);
@@ -453,95 +453,19 @@ export default function HomePage() {
                 </div>
               </motion.div>
 
-              {/* Right Column: Interactive 3D Three.js Showroom OR Featured Ads Switcher */}
+              {/* Right Column: Interactive 3D WebGL Shapes + Real Showroom Cars 3D Coverflow Slider */}
               <motion.div
                 initial={{ opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-                style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
               >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <div className={styles.segTabs}>
-                    <button
-                      type="button"
-                      className={`${styles.segBtn} ${heroMode === '3d' ? styles.isActive : ''}`}
-                      onClick={() => setHeroMode('3d')}
-                    >
-                      {heroMode === '3d' && <motion.span layoutId="heroModeBg" className={styles.segActiveBg} />}
-                      <Rotate3d size={14} />
-                      <span>3D Interactive Studio</span>
-                    </button>
-                    <button
-                      type="button"
-                      className={`${styles.segBtn} ${heroMode === 'ads' ? styles.isActive : ''}`}
-                      onClick={() => setHeroMode('ads')}
-                    >
-                      {heroMode === 'ads' && <motion.span layoutId="heroModeBg" className={styles.segActiveBg} />}
-                      <Sparkles size={14} />
-                      <span>Featured Ads</span>
-                    </button>
-                  </div>
-                </div>
-
-                {heroMode === '3d' ? (
-                  <Showroom3DStage
-                    featuredSlide={carouselSlides[0]}
-                    onInspectFeatured={() => {
-                      if (fullPool[0]) setSelectedVehicle(fullPool[0]);
-                      else scrollToSection('inventory');
-                    }}
-                  />
-                ) : (
-                  <div className={styles.spotlightCard}>
-                    {carouselSlides.length > 0 ? (
-                      <Swiper
-                        modules={[Autoplay, Pagination]}
-                        slidesPerView={1}
-                        loop={carouselSlides.length > 1}
-                        autoplay={{ delay: 4500, disableOnInteraction: false }}
-                        pagination={{ clickable: true }}
-                        className="vm-swiper"
-                      >
-                        {carouselSlides.map((slide, idx) => (
-                          <SwiperSlide key={slide.id || idx}>
-                            <img
-                              src={publicAssetUrl(slide.image, '/img/hero-bg.jpg')}
-                              alt={slide.title || 'Featured Car Ad'}
-                              className={styles.spotlightImg}
-                            />
-                            <div className={styles.spotlightOverlay} />
-                            <div className={styles.spotlightTop}>
-                              <span className="vm-badge vm-badge-blue">
-                                <Sparkles size={11} /> FEATURED AD
-                              </span>
-                            </div>
-                            <div className={styles.spotlightBottom}>
-                              <div>
-                                <div style={{ fontSize: 20, fontWeight: 800 }}>
-                                  <bdi>{slide.title}</bdi> <bdi>{slide.model}</bdi>
-                                </div>
-                                <div style={{ fontSize: 24, fontWeight: 800, color: '#38bdf8' }} dir="ltr">
-                                  {getCurrencySymbol(slide.currency)}
-                                  {parseInt(slide.price, 10).toLocaleString()}
-                                </div>
-                              </div>
-                              <button
-                                type="button"
-                                className="vm-btn vm-btn-primary"
-                                onClick={() => scrollToSection('inventory')}
-                              >
-                                <span>{t('browse')}</span>
-                                <ArrowRight size={14} className="vm-flip-rtl" />
-                              </button>
-                            </div>
-                          </SwiperSlide>
-                        ))}
-                      </Swiper>
-                    ) : (
-                      <img src="/img/hero-bg.jpg" alt="Showroom" className={styles.spotlightImg} />
-                    )}
-                  </div>
-                )}
+                <Showroom3DStage
+                  vehicles={fullPool}
+                  carouselSlides={carouselSlides}
+                  onSelectVehicle={setSelectedVehicle}
+                  locale={locale}
+                  detailLabel={t('Detail')}
+                />
               </motion.div>
             </div>
           </div>
@@ -769,9 +693,10 @@ export default function HomePage() {
                   </AnimatePresence>
                 </motion.div>
 
-                {/* Promotional Marketplace Ad Banner (Mid-Feed) */}
-                <Tilt3D maxTilt={3} className={styles.promoBanner}>
-                  <div>
+                {/* Promotional Marketplace Ad Banner (Mid-Feed with 3D Geometric Backdrop) */}
+                <Tilt3D maxTilt={3} className={styles.promoBanner} style={{ overflow: 'hidden' }}>
+                  <Section3DShapes />
+                  <div style={{ position: 'relative', zIndex: 2 }}>
                     <span className="vm-badge vm-badge-emerald" style={{ marginBottom: 10 }}>
                       <ShieldCheck size={12} /> INSTANT SHOWROOM VALUATION
                     </span>
@@ -785,7 +710,7 @@ export default function HomePage() {
                   <button
                     type="button"
                     className="vm-btn"
-                    style={{ background: '#ffffff', color: '#0f172a', padding: '13px 24px', fontSize: 14 }}
+                    style={{ position: 'relative', zIndex: 2, background: '#ffffff', color: '#0f172a', padding: '13px 24px', fontSize: 14 }}
                     onClick={() => scrollToSection('contact')}
                   >
                     <Phone size={15} />
