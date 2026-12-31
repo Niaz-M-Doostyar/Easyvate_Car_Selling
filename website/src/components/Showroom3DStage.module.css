@@ -1,0 +1,386 @@
+/* Responsive Flagship Hero Slider — Desktop Full-Bleed Cinema + Mobile Uncropped 16:10 Stage */
+
+.heroSlider {
+  position: relative;
+  width: 100%;
+  height: clamp(500px, 76svh, 730px);
+  overflow: hidden;
+  background: #090d16;
+}
+
+.swiperRoot {
+  width: 100%;
+  height: 100%;
+}
+
+.slideInner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.mediaLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+/* In RTL (Pashto / Dari), text sits on the right — flip media layer so the car sits cleanly on the left facing left */
+.isRtl .mediaLayer,
+:global([dir="rtl"]) .mediaLayer {
+  transform: scaleX(-1);
+}
+
+.thumbImg {
+  width: 48px;
+  height: 32px;
+  border-radius: 8px;
+  object-fit: cover;
+  object-position: 65% center;
+  flex-shrink: 0;
+}
+
+.isRtl .thumbImg,
+:global([dir="rtl"]) .thumbImg {
+  transform: scaleX(-1);
+}
+
+.slideImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 62% center;
+  display: block;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(8, 12, 22, 0.84) 0%, rgba(8, 12, 22, 0.46) 34%, rgba(8, 12, 22, 0.04) 64%, rgba(8, 12, 22, 0.14) 100%),
+    linear-gradient(180deg, rgba(8, 12, 22, 0.18) 0%, transparent 28%, transparent 66%, rgba(8, 12, 22, 0.78) 100%);
+}
+
+.isRtl .scrim,
+:global([dir="rtl"]) .scrim {
+  background:
+    linear-gradient(270deg, rgba(8, 12, 22, 0.84) 0%, rgba(8, 12, 22, 0.46) 34%, rgba(8, 12, 22, 0.04) 64%, rgba(8, 12, 22, 0.14) 100%),
+    linear-gradient(180deg, rgba(8, 12, 22, 0.18) 0%, transparent 28%, transparent 66%, rgba(8, 12, 22, 0.78) 100%);
+}
+
+.contentWrap {
+  position: relative;
+  z-index: 4;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding-bottom: 84px;
+}
+
+.contentBox {
+  max-width: 540px;
+  color: #ffffff;
+}
+
+.eyebrowPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #e0f2fe;
+  margin-bottom: 16px;
+}
+
+.slideTitle {
+  font-size: clamp(36px, 5vw, 66px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  color: #ffffff;
+  margin-bottom: 14px;
+  text-shadow: 0 6px 28px rgba(0, 0, 0, 0.35);
+}
+
+.isRtl .slideTitle,
+:global([dir="rtl"]) .slideTitle {
+  letter-spacing: normal;
+  line-height: 1.24;
+}
+
+.priceRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 26px;
+}
+
+.priceValue {
+  font-size: clamp(22px, 2.8vw, 34px);
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+}
+
+.verifiedBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.2);
+  border: 1px solid rgba(52, 211, 153, 0.4);
+  color: #6ee7b7;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.ctaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.primaryCta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 13px 26px;
+  border-radius: 999px;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 14.5px;
+  font-weight: 700;
+  box-shadow: 0 12px 32px rgba(37, 99, 235, 0.45);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.primaryCta:hover {
+  background: #1d4ed8;
+  transform: translateY(-1px);
+}
+
+.secondaryCta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 24px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  font-size: 14.5px;
+  font-weight: 700;
+}
+
+/* Floating Glass Capsule Dock */
+.dockOverlay {
+  position: absolute;
+  bottom: 20px;
+  inset-inline: 0;
+  z-index: 15;
+  pointer-events: none;
+}
+
+.dockRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.previewDock {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 18px;
+  background: rgba(9, 13, 24, 0.68);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.previewDock::-webkit-scrollbar {
+  display: none;
+}
+
+.controlsDock {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(9, 13, 24, 0.68);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.circleBtn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s;
+}
+
+.circleBtnPrimary {
+  background: #2563eb;
+}
+
+/* ==========================================================================
+   MOBILE & TABLET RESPONSIVE LAYOUT (<= 768px)
+   Shows the ENTIRE 16:9 car photo cleanly uncropped above the text + dock!
+   ========================================================================== */
+@media (max-width: 768px) {
+  .heroSlider {
+    height: auto;
+  }
+
+  .swiperRoot {
+    height: auto;
+  }
+
+  .slideInner {
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    background: #090d16;
+  }
+
+  /* Uncropped responsive widescreen car photo stage */
+  .mediaLayer {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: #090d16;
+  }
+
+  .slideImg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 66% center;
+  }
+
+  /* Soft bottom feather blending photo seamlessly into the dark base */
+  .scrim {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: auto;
+    aspect-ratio: 16 / 10;
+    background: linear-gradient(180deg, rgba(9, 13, 22, 0.12) 0%, transparent 45%, rgba(9, 13, 22, 0.96) 100%) !important;
+  }
+
+  .contentWrap {
+    height: auto;
+    padding-top: 12px;
+    padding-bottom: 18px;
+  }
+
+  .contentBox {
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .eyebrowPill {
+    font-size: 10.5px;
+    padding: 5px 11px;
+    margin-bottom: 10px;
+  }
+
+  .slideTitle {
+    font-size: clamp(26px, 7.2vw, 34px);
+    margin-bottom: 8px;
+  }
+
+  .priceRow {
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .priceValue {
+    font-size: 24px;
+  }
+
+  .ctaRow {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .primaryCta,
+  .secondaryCta {
+    width: 100%;
+    padding: 11px 14px;
+    font-size: 13px;
+  }
+
+  /* Dock moves cleanly into normal flow below content — zero overlap on car photo! */
+  .dockOverlay {
+    position: relative;
+    bottom: auto;
+    padding-top: 4px;
+    padding-bottom: 18px;
+    background: #090d16;
+    pointer-events: auto;
+  }
+
+  .dockRow {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .previewDock {
+    flex: 1 1 auto;
+    background: rgba(255, 255, 255, 0.06);
+    padding: 5px;
+    border-radius: 14px;
+  }
+
+  .controlsDock {
+    flex-shrink: 0;
+    padding: 4px;
+    gap: 5px;
+  }
+
+  .circleBtn {
+    width: 34px;
+    height: 34px;
+  }
+}
