@@ -54,10 +54,10 @@ export default function CompareModal({ open, cars = [], onClose, onRemove, onIns
           </div>
 
           <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 560 }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 580, tableLayout: 'fixed' }}>
               <thead>
                 <tr>
-                  <th style={{ textAlign: 'start', padding: 12, width: 150, color: 'var(--vm-subtle)', fontSize: 12, textTransform: 'uppercase' }}>
+                  <th style={{ textAlign: 'start', padding: 12, width: 155, color: 'var(--vm-subtle)', fontSize: 12, textTransform: 'uppercase' }}>
                     Specification
                   </th>
                   {cars.map((car) => {

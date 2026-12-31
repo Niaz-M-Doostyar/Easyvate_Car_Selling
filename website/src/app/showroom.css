@@ -860,13 +860,20 @@
 }
 
 /* Floating Side-by-Side Compare Bar */
-.vm-compare-tray {
+.vm-compare-tray-wrap {
   position: fixed;
   bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%);
+  inset-inline: 0;
   z-index: 95;
-  width: min(760px, calc(100vw - 24px));
+  display: flex;
+  justify-content: center;
+  padding-inline: 12px;
+  pointer-events: none;
+}
+
+.vm-compare-tray {
+  pointer-events: auto;
+  width: min(780px, 100%);
   background: #0f172a;
   color: #ffffff;
   border: 1px solid rgba(255, 255, 255, 0.14);

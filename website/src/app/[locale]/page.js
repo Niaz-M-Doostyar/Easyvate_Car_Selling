@@ -1060,10 +1060,10 @@ export default function HomePage() {
                 </div>
               </div>
 
-              <div style={{ background: '#ffffff', border: '1px solid var(--vm-line)', borderRadius: 20, padding: 10, boxShadow: 'var(--vm-shadow-sm)' }}>
+              <div style={{ background: '#ffffff', border: '1px solid var(--vm-line)', borderRadius: 20, padding: 10, boxShadow: 'var(--vm-shadow-sm)', overflow: 'hidden', minWidth: 0 }}>
                 <iframe
                   title="Google Map – Niazai Khpalwak Car Showroom"
-                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3397.838162489427!2d65.75756717507305!3d31.61089404266507!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ed6714673b75161%3A0x9fe8375ec0afc643!2sNiazai%20khpalwak%20Car%20showroom!5e0!3m2!1sen!2s!4v1774637541607!5m2!1sen!2s"
+                  src="https://maps.google.com/maps?q=31.610894,65.757567&z=16&output=embed"
                   width="100%"
                   height="380"
                   style={{ border: 0, borderRadius: 14, display: 'block', width: '100%' }}
@@ -1105,51 +1105,53 @@ export default function HomePage() {
       {/* Floating Side-by-Side Comparison Tray */}
       <AnimatePresence>
         {compareCars.length > 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 40 }}
-            transition={{ type: 'spring', stiffness: 360, damping: 30 }}
-            className="vm-compare-tray"
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 800, color: '#38bdf8' }}>
-                <Scale size={15} /> Compare ({compareCars.length}/3):
-              </span>
-              {compareCars.map((c) => (
-                <span
-                  key={c.id}
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 6,
-                    padding: '4px 10px',
-                    borderRadius: 999,
-                    background: 'rgba(255,255,255,0.1)',
-                    fontSize: 12,
-                    fontWeight: 700,
-                  }}
-                >
-                  <span>{c.manufacturer} {c.model}</span>
-                  <button type="button" onClick={() => toggleCompare(c)} style={{ color: '#94a3b8', display: 'inline-flex' }}>
-                    <X size={13} />
-                  </button>
+          <div className="vm-compare-tray-wrap">
+            <motion.div
+              initial={{ opacity: 0, y: 40 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 40 }}
+              transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+              className="vm-compare-tray"
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 800, color: '#38bdf8' }}>
+                  <Scale size={15} /> Compare ({compareCars.length}/3):
                 </span>
-              ))}
-            </div>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <button type="button" className="vm-btn vm-btn-primary" style={{ padding: '8px 16px', fontSize: 12.5 }} onClick={() => setCompareOpen(true)}>
-                Compare Now
-              </button>
-              <button
-                type="button"
-                onClick={() => setCompareCars([])}
-                style={{ padding: '8px 10px', color: '#94a3b8', fontSize: 12, fontWeight: 700 }}
-              >
-                Clear
-              </button>
-            </div>
-          </motion.div>
+                {compareCars.map((c) => (
+                  <span
+                    key={c.id}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 6,
+                      padding: '4px 10px',
+                      borderRadius: 999,
+                      background: 'rgba(255,255,255,0.1)',
+                      fontSize: 12,
+                      fontWeight: 700,
+                    }}
+                  >
+                    <span>{c.manufacturer} {c.model}</span>
+                    <button type="button" onClick={() => toggleCompare(c)} style={{ color: '#94a3b8', display: 'inline-flex' }}>
+                      <X size={13} />
+                    </button>
+                  </span>
+                ))}
+              </div>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button type="button" className="vm-btn vm-btn-primary" style={{ padding: '8px 16px', fontSize: 12.5 }} onClick={() => setCompareOpen(true)}>
+                  Compare Now
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCompareCars([])}
+                  style={{ padding: '8px 10px', color: '#94a3b8', fontSize: 12, fontWeight: 700 }}
+                >
+                  Clear
+                </button>
+              </div>
+            </motion.div>
+          </div>
         )}
       </AnimatePresence>
 

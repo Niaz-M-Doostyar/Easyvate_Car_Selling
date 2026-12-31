@@ -66,7 +66,7 @@ export default async function Contact({ params }) {
             <div className="nk-card" style={{ padding: 10, background: '#ffffff', backdropFilter: 'none', WebkitBackdropFilter: 'none', minWidth: 0 }}>
               <iframe
                 title="Google Map – Niazai Khpalwak Car Showroom"
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3397.838162489427!2d65.75756717507305!3d31.61089404266507!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ed6714673b75161%3A0x9fe8375ec0afc643!2sNiazai%20khpalwak%20Car%20showroom!5e0!3m2!1sen!2s!4v1774637541607!5m2!1sen!2s"
+                src="https://maps.google.com/maps?q=31.610894,65.757567&z=16&output=embed"
                 width="100%"
                 height="400"
                 style={{ border: 0, borderRadius: 16, display: 'block' }}
