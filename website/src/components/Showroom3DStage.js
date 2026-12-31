@@ -46,9 +46,12 @@ export default function Showroom3DStage({
           return (vFull && vFull === lower) || (vModel && vModel.length >= 2 && lower.includes(vModel));
         }) || null;
 
+      const rawImage = publicAssetUrl(s.image, '/img/hero-bg.jpg');
+      const cacheBustedImage = rawImage.includes('?') ? `${rawImage}&v=studio2` : `${rawImage}?v=studio2`;
+
       return {
         key: `flagship-slide-${s.id || idx}`,
-        image: publicAssetUrl(s.image, '/img/hero-bg.jpg'),
+        image: cacheBustedImage,
         title,
         model,
         combined,
